@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <script src="blackhole.js" defer></script>
-  <script src="polaroids.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
   <meta name="description" content="Ob_xesión — art, devotion, and digital works.">
@@ -374,86 +373,6 @@
     .glyph-line:nth-child(3) { top: 59%; transform: rotate(-5deg); }
     .glyph-line:nth-child(4) { top: 82%; transform: rotate(8deg); text-align: right; }
 
-    .polaroid {
-      position: absolute;
-      z-index: 2;
-      width: clamp(210px, 24vw, 330px);
-      margin: 0;
-      padding: 10px 10px 54px;
-      background: var(--paper);
-      color: #171717;
-      box-shadow: 0 28px 80px rgba(0,0,0,.72);
-      transform-origin: center;
-      will-change: transform, opacity;
-    }
-
-    .polaroid--one { left: 8%; top: 8%; }
-    .polaroid--two { left: 68%; top: 21%; }
-    .polaroid--three { left: 29%; top: 39%; }
-    .polaroid--four { left: 10%; top: 58%; }
-    .polaroid--five { left: 62%; top: 75%; }
-
-    .art {
-      position: relative;
-      aspect-ratio: 4 / 5;
-      overflow: hidden;
-      background: #141414;
-    }
-    .art::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, transparent 55%, rgba(255,255,255,.08));
-      mix-blend-mode: screen;
-    }
-    .art-1 {
-      background:
-        radial-gradient(ellipse at 62% 38%, #696969 0 4%, transparent 4.5%),
-        radial-gradient(ellipse at 55% 48%, #8c8c86 0 12%, transparent 12.5%),
-        linear-gradient(145deg, #151515 20%, #aaa79f 21% 24%, #262626 25% 62%, #090909);
-    }
-    .art-2 {
-      background:
-        repeating-linear-gradient(90deg, transparent 0 12%, rgba(255,255,255,.12) 12.5% 13%),
-        radial-gradient(circle at 48% 55%, #c6c2b7 0 11%, #555 12% 20%, transparent 20.5%),
-        linear-gradient(145deg, #050505, #373737);
-    }
-    .art-3 {
-      background:
-        linear-gradient(28deg, transparent 47%, rgba(255,255,255,.65) 48% 48.5%, transparent 49%),
-        linear-gradient(155deg, transparent 58%, rgba(210,206,196,.7) 58.5% 60%, transparent 60.5%),
-        radial-gradient(circle at 48% 42%, #777 0 20%, #1b1b1b 20.5% 38%, #050505 38.5%);
-    }
-    .art-4 {
-      background:
-        radial-gradient(ellipse at 50% 44%, transparent 0 22%, #777 22.5% 25%, transparent 25.5%),
-        repeating-radial-gradient(circle at 50% 44%, #2b2b2b 0 9%, #111 9.5% 18%);
-    }
-    .art-5 {
-      background:
-        linear-gradient(125deg, transparent 35%, rgba(210,210,205,.9) 35.5% 36%, transparent 36.5%),
-        radial-gradient(ellipse at 42% 38%, #aaa 0 4%, #333 4.5% 14%, transparent 14.5%),
-        linear-gradient(35deg, #080808 45%, #3b3b3b 46% 65%, #0b0b0b);
-    }
-
-    figcaption {
-      position: absolute;
-      right: 10px;
-      bottom: 19px;
-      left: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-family: "Italiana", serif;
-    }
-    figcaption strong { font-size: 15px; font-weight: 400; }
-    figcaption span {
-      font-family: "DM Mono", monospace;
-      font-size: 8px;
-      text-transform: uppercase;
-      letter-spacing: .12em;
-    }
-
     .footer {
       display: flex;
       justify-content: space-between;
@@ -499,12 +418,6 @@
       .social-link svg { width: 15px; height: 15px; }
       .scroll-mark { width: 32px; height: 32px; }
       .gallery { min-height: 350vh; }
-      .polaroid { width: min(56vw, 235px); }
-      .polaroid--one { left: 4%; top: 8%; }
-      .polaroid--two { left: 22%; top: 23%; }
-      .polaroid--three { left: 12%; top: 40%; }
-      .polaroid--four { left: 20%; top: 57%; }
-      .polaroid--five { left: 8%; top: 74%; }
       .glyph-line { letter-spacing: .24em; }
       .footer { min-height: 130px; align-items: flex-start; flex-direction: column; padding: 28px 20px; gap: 18px; }
       .placeholder-targets { flex-direction: column; padding: 24px 20px; }
@@ -517,7 +430,6 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; }
-      .polaroid { will-change: auto; }
       .page-shell { transition-duration: .01ms; }
       .navigation-list a { transform: none; }
     }
@@ -564,26 +476,6 @@
         <div class="glyph-line">UNSHAKEABLE SURRENDER · ⟡ ᛉ ᚨ ᛞ ᛁ ᚲ ᛏ ᛁ ᛟ ᚾ ⟡ · ENDLESS RETURN</div>
       </div>
 
-      <figure class="polaroid polaroid--one" data-speed="0.30" data-rotation="-7" data-delay="0" data-instagram-url="">
-        <div class="art art-1" role="img" aria-label="Abstract monochrome artwork titled Surrender"></div>
-        <figcaption><strong>Surrender</strong><span>Study I</span></figcaption>
-      </figure>
-      <figure class="polaroid polaroid--two" data-speed="0.46" data-rotation="8" data-delay="0.12" data-instagram-url="">
-        <div class="art art-2" role="img" aria-label="Abstract monochrome artwork titled Fixation"></div>
-        <figcaption><strong>Fixation</strong><span>Study II</span></figcaption>
-      </figure>
-      <figure class="polaroid polaroid--three" data-speed="0.36" data-rotation="-5" data-delay="0.24" data-instagram-url="">
-        <div class="art art-3" role="img" aria-label="Abstract monochrome artwork titled Devotion"></div>
-        <figcaption><strong>Devotion</strong><span>Study III</span></figcaption>
-      </figure>
-      <figure class="polaroid polaroid--four" data-speed="0.52" data-rotation="11" data-delay="0.36" data-instagram-url="">
-        <div class="art art-4" role="img" aria-label="Abstract monochrome artwork titled Eclipse"></div>
-        <figcaption><strong>Eclipse</strong><span>Study IV</span></figcaption>
-      </figure>
-      <figure class="polaroid polaroid--five" data-speed="0.42" data-rotation="-9" data-delay="0.48" data-instagram-url="">
-        <div class="art art-5" role="img" aria-label="Abstract monochrome artwork titled The Void"></div>
-        <figcaption><strong>The Void</strong><span>Study V</span></figcaption>
-      </figure>
     </section>
 
     <section class="placeholder-targets" aria-label="Future navigation destinations">
