@@ -399,6 +399,9 @@
     <span id="work"></span>
     <section class="obx-say" aria-label="I let art, code, and narrative collide into building something truly unique. Do you want something that fuses your personality with your professionality?">
       <p class="obx-say__text"><span class="obx-say__typed">I let art, code, and narrative collide into building something truly unique. Do you want something that fuses your personality with your professionality?</span><i class="obx-say__cursor" aria-hidden="true"></i><span class="obx-say__rest" aria-hidden="true"></span></p>
+      <button class="lab-btn" id="obsessBtn" type="button">
+        <span class="btn-text">YES</span>
+      </button>
     </section>
 
     <style>
@@ -408,8 +411,10 @@
         box-sizing:border-box;
         min-height:75vh;
         display:flex;
+        flex-direction:column;
         align-items:center;
         justify-content:center;
+        gap:clamp(28px,5vh,48px);
         padding:clamp(72px,12vw,160px) clamp(24px,7vw,120px);
         background:#090909;
         color:#f4f2ed;
@@ -446,6 +451,32 @@
         opacity:0;
       }
       @keyframes obx-blink{50%{opacity:0}}
+      .lab-btn {
+        background: transparent;
+        color: #ffffff;
+        border: 1.5px solid #ffffff;
+        padding: 14px 36px;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 0px;
+        position: relative;
+        transition: background-color 0.08s steps(2), color 0.08s steps(2);
+      }
+
+      .lab-btn:hover {
+        background: #ffffff;
+        color: #000000;
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+      }
+
+      .lab-btn:active {
+        transform: scale(0.97);
+      }
+      .lab-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 5px; }
     </style>
 
     <script>
@@ -509,6 +540,20 @@
         watcher.observe(section);
       });
     })();
+    </script>
+
+    <script>
+      (() => {
+        const btn = document.getElementById('obsessBtn');
+        const btnText = btn.querySelector('.btn-text');
+        const showExecute = () => { btnText.textContent = '[ EXECUTE ]'; };
+        const showYes = () => { btnText.textContent = 'YES'; };
+
+        btn.addEventListener('mouseenter', showExecute);
+        btn.addEventListener('mouseleave', showYes);
+        btn.addEventListener('focus', showExecute);
+        btn.addEventListener('blur', showYes);
+      })();
     </script>
 
     <section class="placeholder-targets" aria-label="Future navigation destinations">
