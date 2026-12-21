@@ -207,11 +207,9 @@
     .black-hole {
       position: absolute;
       z-index: 0;
-      top: 42%;
-      left: 50%;
-      width: min(94vw, 980px);
-      aspect-ratio: 1.65;
-      transform: translate(-50%, -50%);
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       filter: drop-shadow(0 0 48px rgba(255,255,255,.1));
     }
@@ -230,6 +228,16 @@
       width: min(94vw, 1180px);
       padding: 0 0 76px;
       text-align: center;
+    }
+
+    .hero-center::before {
+      position: absolute;
+      z-index: -1;
+      inset: -5vh -5vw;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,.76) 0%, rgba(0,0,0,.5) 43%, rgba(0,0,0,.12) 72%, transparent 82%);
+      content: "";
+      filter: blur(10px);
+      pointer-events: none;
     }
 
     h1 {
@@ -519,7 +527,7 @@
       .topbar { padding: 18px 20px; gap: 12px; }
       .menu-toggle { width: 34px; }
       .hero { min-height: 760px; }
-      .black-hole { top: 39%; width: 125vw; }
+      .black-hole { inset: 0; width: 100%; height: 100%; }
       .hero-center { width: 96vw; padding-bottom: 110px; }
       h1 { font-size: clamp(58px, 17vw, 110px); }
       .hero-definition { max-width: 340px; padding: 0 12px; font-size: 19px; }
@@ -660,6 +668,8 @@
       const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
       const diskParticles = [];
       const jetParticles = [];
+      const infallParticles = [];
+      const dustParticles = [];
       const projected = [];
       let width = 0;
       let height = 0;
@@ -667,6 +677,7 @@
       let centerX = 0;
       let centerY = 0;
       let horizonRadius = 0;
+      let outerRadius = 0;
       let isVisible = true;
 
       function resize() {
@@ -676,16 +687,23 @@
         width = bounds.width;
         height = bounds.height;
         centerX = width / 2;
-        centerY = height / 2;
-        horizonRadius = Math.min(width * .18, height * .32);
+        centerY = height * .43;
+        horizonRadius = Math.min(width * .18, height * .27);
+        outerRadius = Math.hypot(
+          Math.max(centerX, width - centerX),
+          Math.max(centerY, height - centerY) / .72
+        );
         canvas.width = Math.round(width * pixelRatio);
         canvas.height = Math.round(height * pixelRatio);
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
         diskParticles.length = 0;
         jetParticles.length = 0;
-        const count = Math.min(1800, Math.floor(width * height / 380));
+        infallParticles.length = 0;
+        dustParticles.length = 0;
+        const mobileFactor = width < 600 ? .72 : 1;
+        const count = Math.round(Math.min(2200, Math.max(900, width * height / 500)) * mobileFactor);
         for (let i = 0; i < count; i += 1) {
-          const orbit = 1.12 + Math.random() * 2.2;
+          const orbit = 1.04 + Math.pow(Math.random(), 1.7) * 2.45;
           diskParticles.push({
             angle: Math.random() * Math.PI * 2,
             orbit,
@@ -697,18 +715,74 @@
             opacity: .22 + Math.random() * .58
           });
         }
-        for (let i = 0; i < 180; i += 1) {
+        const infallCount = Math.round(Math.min(2400, Math.max(1100, width * height / 520)) * mobileFactor);
+        for (let i = 0; i < infallCount; i += 1) {
+          const stream = Math.random() < .34;
+          const angle = stream
+            ? (Math.random() < .5 ? -Math.PI / 2 : Math.PI / 2) + (Math.random() - .5) * .58
+            : Math.random() * Math.PI * 2;
+          const spread = Math.random() < .7 ? Math.pow(Math.random(), 1.75) : Math.random();
+          const radius = horizonRadius * 1.12 + spread * Math.max(0, outerRadius - horizonRadius * 1.12);
+          const particle = {
+            angle,
+            radius,
+            inwardSpeed: .28 + Math.random() * .85,
+            angularSpeed: (.0015 + Math.random() * .006) * (Math.random() < .5 ? -1 : 1),
+            fragment: ["0", "1", "00", "01", "10", "11", "A7", "F0", "0x", "101"][Math.floor(Math.random() * 10)],
+            changeAt: Math.random() * 100,
+            size: stream ? 8 + Math.random() * 7 : 5 + Math.random() * 8,
+            opacity: stream ? .4 + Math.random() * .45 : .15 + Math.random() * .7,
+            stretch: Math.random() < .38,
+            stream,
+            previousX: 0,
+            previousY: 0
+          };
+          const initialPoint = pointOnSpiral(particle);
+          particle.previousX = initialPoint.x;
+          particle.previousY = initialPoint.y;
+          infallParticles.push(particle);
+        }
+        const dustCount = Math.round(Math.min(1000, Math.max(450, width * height / 1100)) * mobileFactor);
+        for (let i = 0; i < dustCount; i += 1) {
+          const particle = {
+            angle: Math.random() * Math.PI * 2,
+            radius: horizonRadius * (1.05 + Math.pow(Math.random(), 1.8) * 4.2),
+            inwardSpeed: .12 + Math.random() * .48,
+            angularSpeed: (.002 + Math.random() * .008) * (Math.random() < .5 ? -1 : 1),
+            opacity: .15 + Math.random() * .7,
+            size: .45 + Math.random() * 1.6,
+            spark: Math.random() < .12
+          };
+          dustParticles.push(particle);
+        }
+        for (let i = 0; i < 260; i += 1) {
           jetParticles.push({
             distance: Math.random() * 1.7,
             angle: Math.random() * Math.PI * 2,
             speed: .012 + Math.random() * .014,
             direction: i % 2 ? 1 : -1,
             bit: Math.random() < .5 ? "0" : "1",
-            size: 3 + Math.random() * 2,
-            opacity: .18 + Math.random() * .4
+            size: 3 + Math.random() * 3,
+            opacity: .15 + Math.random() * .7
           });
         }
         drawScene();
+      }
+
+      function pointOnSpiral(particle) {
+        return {
+          x: centerX + Math.cos(particle.angle) * particle.radius,
+          y: centerY + Math.sin(particle.angle) * particle.radius * .72
+        };
+      }
+
+      function respawn(particle) {
+        particle.angle = Math.random() * Math.PI * 2;
+        particle.radius = outerRadius * (.86 + Math.random() * .2);
+        particle.previousX = centerX + Math.cos(particle.angle) * particle.radius;
+        particle.previousY = centerY + Math.sin(particle.angle) * particle.radius * .72;
+        particle.fragment = ["0", "1", "00", "01", "10", "11", "A7", "F0", "0x", "101"][Math.floor(Math.random() * 10)];
+        particle.opacity = .15 + Math.random() * .7;
       }
 
       function project(x, y, z) {
@@ -753,7 +827,7 @@
       function drawDiskGlow() {
         context.save();
         context.translate(centerX, centerY);
-        context.rotate(-.015);
+        context.rotate(-.075);
         context.globalCompositeOperation = "lighter";
         const glow = context.createRadialGradient(0, 0, horizonRadius * .92, 0, 0, horizonRadius * 3.25);
         glow.addColorStop(0, "rgba(244,242,237,0)");
@@ -787,9 +861,14 @@
         context.shadowColor = "rgba(244,242,237,.34)";
         context.shadowBlur = horizonRadius * .13;
         context.strokeStyle = "rgba(244,242,237,.44)";
-        context.lineWidth = Math.max(1, horizonRadius * .018);
+        context.lineWidth = Math.max(1.1, horizonRadius * .007);
         context.beginPath();
         context.arc(centerX, centerY, horizonRadius * 1.03, 0, Math.PI * 2);
+        context.stroke();
+        context.strokeStyle = "rgba(255,255,255,.62)";
+        context.lineWidth = Math.max(.8, horizonRadius * .0035);
+        context.beginPath();
+        context.arc(centerX, centerY, horizonRadius * .995, 0, Math.PI * 2);
         context.stroke();
         context.shadowBlur = 0;
 
@@ -799,7 +878,7 @@
         );
         shadow.addColorStop(0, "#000");
         shadow.addColorStop(.84, "#000");
-        shadow.addColorStop(1, "rgba(0,0,0,.96)");
+        shadow.addColorStop(1, "#000");
         context.fillStyle = shadow;
         context.beginPath();
         context.arc(centerX, centerY, horizonRadius, 0, Math.PI * 2);
@@ -825,6 +904,62 @@
           context.stroke();
         }
         context.restore();
+      }
+
+      function drawInfall(animate) {
+        infallParticles.forEach((particle) => {
+          if (animate) {
+            particle.angle += particle.angularSpeed * (1 + horizonRadius / Math.max(particle.radius, horizonRadius));
+            particle.radius -= particle.inwardSpeed * (1 + horizonRadius / Math.max(particle.radius, horizonRadius) * .4);
+            particle.changeAt -= 1;
+            if (particle.changeAt <= 0) {
+              particle.fragment = ["0", "1", "00", "01", "10", "11", "A7", "F0", "0x", "101"][Math.floor(Math.random() * 10)];
+              particle.changeAt = 18 + Math.random() * 110;
+            }
+            if (particle.radius <= horizonRadius * 1.06) respawn(particle);
+          }
+          const point = pointOnSpiral(particle);
+          if (animate && particle.stretch) {
+            context.beginPath();
+            context.moveTo(particle.previousX, particle.previousY);
+            context.lineTo(point.x, point.y);
+            context.strokeStyle = `rgba(244,242,237,${particle.opacity * .28})`;
+            context.lineWidth = Math.max(.45, particle.size * .11);
+            context.stroke();
+          }
+          context.save();
+          context.translate(point.x, point.y);
+          context.rotate(particle.angle + Math.PI / 2);
+          context.scale(.78, 1.18);
+          context.font = `${particle.size}px "DM Mono", monospace`;
+          context.fillStyle = `rgba(244,242,237,${particle.opacity})`;
+          context.fillText(particle.fragment, 0, 0);
+          context.restore();
+          particle.previousX = point.x;
+          particle.previousY = point.y;
+        });
+      }
+
+      function drawDust(animate) {
+        dustParticles.forEach((particle) => {
+          if (animate) {
+            particle.angle += particle.angularSpeed * (1 + horizonRadius / Math.max(particle.radius, horizonRadius));
+            particle.radius -= particle.inwardSpeed;
+            if (particle.radius < horizonRadius * 1.02) {
+              particle.angle = Math.random() * Math.PI * 2;
+              particle.radius = horizonRadius * (3.4 + Math.random() * 1.8);
+            }
+          }
+          const x = centerX + Math.cos(particle.angle) * particle.radius;
+          const y = centerY + Math.sin(particle.angle) * particle.radius * .72;
+          if (Math.hypot(x - centerX, y - centerY) < horizonRadius * 1.04) return;
+          const rimBoost = Math.max(.18, 1 - Math.abs(particle.radius - horizonRadius * 1.3) / (horizonRadius * 2.8));
+          context.fillStyle = `rgba(244,242,237,${particle.opacity * rimBoost})`;
+          context.fillRect(x, y, particle.size, particle.size);
+          if (particle.spark) {
+            context.fillRect(x - particle.size * 1.5, y + particle.size * .4, particle.size * 4, .45);
+          }
+        });
       }
 
       function drawScene() {
@@ -855,6 +990,7 @@
           return { particle, point: makeJetPoint(particle) };
         });
 
+        drawInfall(animate);
         drawDiskGlow();
         drawJets(jets, false);
         projected.forEach(({ particle, point }) => {
@@ -867,6 +1003,7 @@
           if (point.depth >= 0) drawBit(particle, point, particle.opacity);
         });
         drawJets(jets, true);
+        drawDust(animate);
 
         if (animate && isVisible) frame = requestAnimationFrame(drawScene);
       }
