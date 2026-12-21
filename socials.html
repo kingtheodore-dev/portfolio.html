@@ -196,33 +196,28 @@
       text-transform: uppercase;
     }
 
-    .feed-wrap {
+    .feed-viewport {
       width: min(100%, 1280px);
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-    }
-    .feed-slot {
-      min-width: 0;
+      max-height: min(78vh, 1100px);
       min-height: 360px;
-      padding: clamp(16px, 3vw, 32px);
+      margin: 0 auto;
+      overflow: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-color: rgba(244,242,237,.3) transparent;
+      scrollbar-width: thin;
+      touch-action: pan-x pan-y;
+    }
+    .feed-frame {
+      min-width: min(100%, 620px);
+      min-height: 360px;
+      padding: clamp(12px, 3vw, 28px);
       border: 1px solid var(--line);
       background: radial-gradient(ellipse at 50% 0, rgba(255,255,255,.035), transparent 55%);
     }
-    .feed-placeholder {
+    .elfsight-app-042a82a4-a12b-480d-bd02-a528fecbf7fd {
+      width: 100%;
       min-height: 300px;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      border: 1px dashed rgba(244,242,237,.18);
-      color: var(--muted);
-      font-family: "DM Mono", monospace;
-      font-size: 10px;
-      line-height: 1.8;
-      letter-spacing: .12em;
-      text-align: center;
-      text-transform: uppercase;
     }
 
     .footer {
@@ -265,9 +260,9 @@
       main { padding: 140px 20px 72px; }
       .page-heading { margin-bottom: 48px; }
       .page-heading p { max-width: 290px; margin: 16px auto 0; line-height: 1.8; }
-      .feed-wrap { grid-template-columns: 1fr; gap: 16px; }
-      .feed-slot { min-height: 300px; padding: 12px; }
-      .feed-placeholder { min-height: 250px; }
+      .feed-viewport { min-height: 300px; max-height: 78vh; }
+      .feed-frame { min-width: 100%; min-height: 300px; padding: 10px; }
+      .elfsight-app-042a82a4-a12b-480d-bd02-a528fecbf7fd { min-height: 250px; }
       .footer {
         min-height: 130px;
         align-items: flex-start;
@@ -299,19 +294,10 @@
         <h1>Socials</h1>
         <p>Connections · Collaborations · Elsewhere</p>
       </header>
-      <section class="feed-wrap" aria-label="Social media feeds">
-        <article class="feed-slot">
-          <!-- Paste the first updated Instagram widget embed code inside this block. -->
-          <div class="feed-placeholder">Instagram feed 01<br>Paste widget embed here</div>
-        </article>
-        <article class="feed-slot">
-          <!-- Paste the second updated Instagram widget embed code inside this block. -->
-          <div class="feed-placeholder">Instagram feed 02<br>Paste widget embed here</div>
-        </article>
-        <article class="feed-slot">
-          <!-- Paste the third updated Instagram widget embed code inside this block. -->
-          <div class="feed-placeholder">Instagram feed 03<br>Paste widget embed here</div>
-        </article>
+      <section class="feed-viewport" aria-label="Scrollable Instagram feed" tabindex="0">
+        <div class="feed-frame">
+          <div class="elfsight-app-042a82a4-a12b-480d-bd02-a528fecbf7fd" data-elfsight-app-lazy></div>
+        </div>
       </section>
     </main>
 
@@ -333,6 +319,7 @@
     </nav>
   </div>
 
+  <script src="https://elfsightcdn.com/platform.js" async></script>
   <script>
     (() => {
       const toggle = document.querySelector(".menu-toggle");
