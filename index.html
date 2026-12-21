@@ -305,74 +305,6 @@
     .social-link:hover { opacity: .65; }
     .social-link svg { width: 17px; height: 17px; }
 
-    .gallery {
-      position: relative;
-      min-height: 440vh;
-      overflow: hidden;
-      isolation: isolate;
-      background:
-        radial-gradient(ellipse at 50% 35%, rgba(255,255,255,.035), transparent 35%),
-        linear-gradient(#090909, #0b0b0b);
-    }
-
-    .gallery::before {
-      content: "";
-      position: absolute;
-      z-index: 0;
-      inset: 0;
-      opacity: .48;
-      pointer-events: none;
-      background: radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 45%), rgba(244,242,237,.10), transparent 72%);
-      transition: opacity 400ms ease;
-    }
-
-    .entropy-field {
-      position: absolute;
-      z-index: 0;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: .22;
-      pointer-events: none;
-    }
-
-    .gallery-heading {
-      position: sticky;
-      z-index: 0;
-      top: 38vh;
-      height: 0;
-      text-align: center;
-      font-family: "Italiana", serif;
-      font-size: clamp(38px, 7vw, 96px);
-      color: rgba(255,255,255,.09);
-      pointer-events: none;
-    }
-
-    .gallery-script {
-      position: absolute;
-      z-index: 0;
-      inset: 0;
-      overflow: hidden;
-      color: rgba(244,242,237,.09);
-      font-family: "DM Mono", monospace;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .glyph-line {
-      position: absolute;
-      width: 150%;
-      left: -10%;
-      font-size: clamp(11px, 1.4vw, 18px);
-      line-height: 2.4;
-      letter-spacing: .48em;
-      overflow-wrap: anywhere;
-    }
-    .glyph-line:nth-child(1) { top: 13%; transform: rotate(-8deg); }
-    .glyph-line:nth-child(2) { top: 35%; transform: rotate(6deg); text-align: right; }
-    .glyph-line:nth-child(3) { top: 59%; transform: rotate(-5deg); }
-    .glyph-line:nth-child(4) { top: 82%; transform: rotate(8deg); text-align: right; }
-
     .footer {
       display: flex;
       justify-content: space-between;
@@ -417,8 +349,6 @@
       .social-link { gap: 5px; }
       .social-link svg { width: 15px; height: 15px; }
       .scroll-mark { width: 32px; height: 32px; }
-      .gallery { min-height: 350vh; }
-      .glyph-line { letter-spacing: .24em; }
       .footer { min-height: 130px; align-items: flex-start; flex-direction: column; padding: 28px 20px; gap: 18px; }
       .placeholder-targets { flex-direction: column; padding: 24px 20px; }
     }
@@ -466,17 +396,120 @@
       </div>
     </section>
 
-    <section class="gallery" id="work" aria-label="Selected works">
-      <div class="gallery-heading" aria-hidden="true">A consuming purpose</div>
-      <canvas class="entropy-field" id="entropy-field" aria-hidden="true"></canvas>
-      <div class="gallery-script" aria-hidden="true">
-        <div class="glyph-line">✶ MEMENTO MORI · ∴ ONE PURPOSE · ⟡ AD INFINITUM · 𖤐 0101 ∴ SIC TRANSIT ·</div>
-        <div class="glyph-line">OBSESSIO · DEVOTIO · ◌ 𓂀 𖤓 ᚷ ᛟ ᚾ · FORM BECOMES FATE · 101010</div>
-        <div class="glyph-line">⋆｡°✩ ∴ THE WILL / THE FORM / THE VOID ∴ ☾ ⌘ 𖣔 𖥔 𖦹 · REPEAT ·</div>
-        <div class="glyph-line">UNSHAKEABLE SURRENDER · ⟡ ᛉ ᚨ ᛞ ᛁ ᚲ ᛏ ᛁ ᛟ ᚾ ⟡ · ENDLESS RETURN</div>
-      </div>
-
+    <span id="work"></span>
+    <section class="obx-say" aria-label="I let art, code, and narrative collide into building something truly unique. Do you want something that fuses your personality with your professionality?">
+      <p class="obx-say__text"><span class="obx-say__typed">I let art, code, and narrative collide into building something truly unique. Do you want something that fuses your personality with your professionality?</span><i class="obx-say__cursor" aria-hidden="true"></i><span class="obx-say__rest" aria-hidden="true"></span></p>
     </section>
+
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@400;500&display=swap');
+
+      .obx-say{
+        box-sizing:border-box;
+        min-height:75vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:clamp(72px,12vw,160px) clamp(24px,7vw,120px);
+        background:#090909;
+        color:#f4f2ed;
+      }
+      .obx-say__text{
+        margin:0;
+        max-width:26ch;
+        text-align:left;
+        text-wrap:pretty;
+        font:400 clamp(26px,4.2vw,52px)/1.28 "Space Grotesk",system-ui,-apple-system,sans-serif;
+        letter-spacing:-.02em;
+      }
+      .obx-say__em{
+        font-family:"Instrument Serif",Georgia,serif;
+        font-style:italic;
+        font-size:1.14em;
+        letter-spacing:0;
+        color:#ffffff;
+      }
+      .obx-say__rest{visibility:hidden}
+      .obx-say__cursor{
+        display:inline-block;
+        width:2px;
+        height:.95em;
+        margin-left:3px;
+        margin-right:-5px;
+        vertical-align:-.12em;
+        background:#f4f2ed;
+        animation:obx-blink .85s steps(1) infinite;
+        transition:opacity .4s ease;
+      }
+      .obx-say__cursor.is-done{
+        animation:none;
+        opacity:0;
+      }
+      @keyframes obx-blink{50%{opacity:0}}
+    </style>
+
+    <script>
+    (() => {
+      document.querySelectorAll('.obx-say').forEach(section => {
+        const typed = section.querySelector('.obx-say__typed');
+        const rest = section.querySelector('.obx-say__rest');
+        const cursor = section.querySelector('.obx-say__cursor');
+        const fullText = typed.textContent;
+        const accents = ['art, code, and narrative', 'personality', 'professionality'];
+
+        function formatSlice(str) {
+          let out = str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          accents.forEach(phrase => {
+            out = out.replace(phrase, `<span class="obx-say__em">${phrase}</span>`);
+          });
+          return out;
+        }
+
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+          typed.innerHTML = formatSlice(fullText);
+          cursor.classList.add('is-done');
+          return;
+        }
+
+        section.setAttribute('aria-label', fullText);
+        typed.setAttribute('aria-hidden', 'true');
+        typed.textContent = '';
+        rest.textContent = fullText;
+
+        let i = 0;
+        function type() {
+          i++;
+          typed.innerHTML = formatSlice(fullText.slice(0, i));
+          rest.textContent = fullText.slice(i);
+
+          if (i >= fullText.length) {
+            setTimeout(() => cursor.classList.add('is-done'), 1200);
+            return;
+          }
+
+          const last = fullText[i - 1];
+          const delay = /[.?]/.test(last)
+            ? 220
+            : last === ','
+              ? 120
+              : 16 + Math.random() * 14;
+          setTimeout(type, delay);
+        }
+
+        const watcher = new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) {
+            watcher.disconnect();
+            setTimeout(type, 180);
+          }
+        }, { threshold: 0.25 });
+
+        watcher.observe(section);
+      });
+    })();
+    </script>
 
     <section class="placeholder-targets" aria-label="Future navigation destinations">
       <span id="hire">Hire · Coming soon</span>
@@ -726,105 +759,6 @@
         context.clearRect(0, 0, width, height);
         drawScene(performance.now());
       });
-    })();
-
-    (() => {
-      const canvas = document.getElementById("entropy-field");
-      const context = canvas.getContext("2d");
-      const gallery = canvas.closest(".gallery");
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const streams = [];
-      let width = 0;
-      let height = 0;
-      let frame = 0;
-      let lastScroll = window.scrollY;
-      let spotlightFrame = 0;
-      let spotlightX = 0;
-      let spotlightY = 0;
-      let targetX = 0;
-      let targetY = 0;
-
-      function resize() {
-        cancelAnimationFrame(frame);
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        const bounds = gallery.getBoundingClientRect();
-        width = bounds.width;
-        height = gallery.offsetHeight;
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        streams.length = 0;
-        for (let row = 0; row < 2; row += 1) {
-          streams.push({
-            y: height * (.13 + row * .12),
-            speed: .28 + Math.random() * .24,
-            chars: Array.from({ length: Math.ceil(width / 11) }, () => Math.random() < .5 ? "0" : "1")
-          });
-        }
-        draw();
-      }
-
-      function draw() {
-        context.clearRect(0, 0, width, height);
-        context.font = '9px "DM Mono", monospace';
-        context.textBaseline = "middle";
-        streams.forEach((stream, row) => {
-          stream.y += reducedMotion ? 0 : stream.speed;
-          if (stream.y > height * .92) stream.y = height * (.12 + row * .12);
-          stream.chars.forEach((character, index) => {
-            if (!reducedMotion && Math.random() < .035) {
-              stream.chars[index] = Math.random() < .5 ? "0" : "1";
-            }
-            const x = index * 11;
-            const progress = stream.y / height;
-            const dissolve = Math.random() < .08 || progress > .72;
-            const alpha = dissolve ? Math.random() * .06 : .12 * (1 - progress);
-            context.fillStyle = `rgba(244, 242, 237, ${alpha})`;
-            context.fillText(stream.chars[index], x, stream.y + Math.sin(index * .17 + stream.y * .018) * 5);
-            if (!reducedMotion && Math.random() < .012) {
-              context.fillRect(x + Math.random() * 4, stream.y + Math.random() * 10, 1, 1);
-            }
-          });
-        });
-        if (!reducedMotion) frame = requestAnimationFrame(draw);
-      }
-
-      function updateSpotlight(event) {
-        const bounds = gallery.getBoundingClientRect();
-        if (event && event.clientX !== undefined) {
-          targetX = event.clientX - bounds.left;
-          targetY = event.clientY - bounds.top;
-        } else {
-          const delta = Math.abs(window.scrollY - lastScroll);
-          lastScroll = window.scrollY;
-          targetY = Math.max(0, Math.min(height, window.scrollY - bounds.top + height * .4));
-          targetX = width * (.45 + Math.min(delta, 30) / 300);
-        }
-        if (!spotlightFrame) {
-          spotlightFrame = requestAnimationFrame(animateSpotlight);
-        }
-      }
-
-      function animateSpotlight() {
-        spotlightX += (targetX - spotlightX) * .16;
-        spotlightY += (targetY - spotlightY) * .16;
-        gallery.style.setProperty("--spot-x", `${spotlightX}px`);
-        gallery.style.setProperty("--spot-y", `${spotlightY}px`);
-        if (Math.abs(targetX - spotlightX) > .5 || Math.abs(targetY - spotlightY) > .5) {
-          spotlightFrame = requestAnimationFrame(animateSpotlight);
-        } else {
-          spotlightFrame = 0;
-        }
-      }
-
-      resize();
-      gallery.addEventListener("pointermove", updateSpotlight, { passive: true });
-      window.addEventListener("scroll", updateSpotlight, { passive: true });
-      window.addEventListener("resize", resize, { passive: true });
-      window.addEventListener("scroll", () => {
-        if (!reducedMotion && !frame) frame = requestAnimationFrame(draw);
-      }, { passive: true });
-      if (reducedMotion) cancelAnimationFrame(frame);
     })();
 
     (() => {
