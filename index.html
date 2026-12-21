@@ -222,36 +222,6 @@
       overflow: visible;
     }
 
-    .hero-center {
-      position: relative;
-      z-index: 2;
-      width: min(94vw, 1180px);
-      padding: 0 0 76px;
-      text-align: center;
-    }
-
-    .hero-center::before {
-      position: absolute;
-      z-index: -1;
-      inset: -5vh -5vw;
-      background: radial-gradient(ellipse at center, rgba(0,0,0,.76) 0%, rgba(0,0,0,.5) 43%, rgba(0,0,0,.12) 72%, transparent 82%);
-      content: "";
-      filter: blur(10px);
-      pointer-events: none;
-    }
-
-    h1 {
-      position: relative;
-      margin: 0;
-      color: var(--white);
-      font-family: "Manrope", sans-serif;
-      font-size: clamp(62px, 12.5vw, 164px);
-      font-weight: 800;
-      line-height: .9;
-      letter-spacing: -.085em;
-      text-shadow: 0 8px 48px rgba(0,0,0,.85);
-    }
-
     .triad {
       position: absolute;
       z-index: 2;
@@ -488,8 +458,6 @@
       .menu-toggle { width: 34px; }
       .hero { min-height: 760px; }
       .black-hole { inset: 0; width: 100%; height: 100%; }
-      .hero-center { width: 96vw; padding-bottom: 110px; }
-      h1 { font-size: clamp(58px, 17vw, 110px); }
       .triad { right: 6vw; bottom: 88px; left: 6vw; font-size: clamp(17px, 5vw, 25px); }
       .hero-meta { right: 20px; bottom: 24px; left: 20px; }
       .hero-actions { gap: 14px; }
@@ -531,11 +499,8 @@
     </header>
 
     <main id="top">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" aria-label="Ob_xesión">
       <div class="black-hole" aria-hidden="true"><canvas id="binary-hole"></canvas></div>
-      <div class="hero-center">
-        <h1 id="hero-title">Ob_xesión</h1>
-      </div>
       <div class="triad" aria-label="Obsession, devotion, addiction">
         <span>obsesión</span><span>devoción</span><span>adicción</span>
       </div>
