@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <script src="blackhole.js" defer></script>
+  <script src="polaroids.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
   <meta name="description" content="Ob_xesión — art, devotion, and digital works.">
@@ -307,7 +308,7 @@
 
     .gallery {
       position: relative;
-      min-height: 260vh;
+      min-height: 280vh;
       overflow: hidden;
       isolation: isolate;
       background:
@@ -932,45 +933,6 @@
         if (!reducedMotion && !frame) frame = requestAnimationFrame(draw);
       }, { passive: true });
       if (reducedMotion) cancelAnimationFrame(frame);
-    })();
-
-    (() => {
-      const gallery = document.querySelector(".gallery");
-      const cards = [...document.querySelectorAll(".polaroid")];
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let frameRequested = false;
-
-      function clamp(value) { return Math.max(0, Math.min(1, value)); }
-
-      function update() {
-        if (!reducedMotion) {
-          const rect = gallery.getBoundingClientRect();
-          const progress = clamp((window.innerHeight - rect.top) / (gallery.offsetHeight + window.innerHeight));
-          cards.forEach((card) => {
-            const delay = Number(card.dataset.delay);
-            const cardProgress = clamp((progress - delay) / (1 - delay));
-            const speed = Number(card.dataset.speed);
-            const rotation = Number(card.dataset.rotation);
-            const fall = cardProgress * gallery.offsetHeight * speed * .42;
-            const fade = 1 - clamp((cardProgress - .48) / .52);
-            const spin = rotation + cardProgress * (rotation >= 0 ? 12 : -12);
-            card.style.transform = `translate3d(0, ${fall}px, 0) rotate(${spin}deg)`;
-            card.style.opacity = String(fade);
-          });
-        }
-        frameRequested = false;
-      }
-
-      function requestUpdate() {
-        if (!frameRequested) {
-          requestAnimationFrame(update);
-          frameRequested = true;
-        }
-      }
-
-      update();
-      window.addEventListener("scroll", requestUpdate, { passive: true });
-      window.addEventListener("resize", requestUpdate, { passive: true });
     })();
 
     (() => {
