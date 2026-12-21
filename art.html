@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
-  <meta name="description" content="Selected artworks by Ob_xesión.">
-  <title>Artworks — Ob_xesión</title>
+  <meta name="description" content="Digital art and drawings by Ob_xesión.">
+  <title>Art — Ob_xesión</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Italiana&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -14,19 +14,14 @@
     :root {
       color-scheme: dark;
       --black: #090909;
+      --paper: #ece9e2;
       --white: #f4f2ed;
-      --line: rgba(244, 242, 237, 0.15);
-      --muted: rgba(244, 242, 237, 0.58);
+      --line: rgba(244, 242, 237, .15);
+      --muted: rgba(244, 242, 237, .58);
     }
 
     * { box-sizing: border-box; }
-
-    html {
-      min-height: 100%;
-      scroll-behavior: smooth;
-      background: var(--black);
-    }
-
+    html { min-height: 100%; scroll-behavior: smooth; background: var(--black); }
     body {
       min-width: 320px;
       min-height: 100vh;
@@ -37,7 +32,6 @@
       font-family: "Manrope", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-
     body::before {
       position: fixed;
       z-index: 20;
@@ -47,7 +41,6 @@
       opacity: .035;
       pointer-events: none;
     }
-
     a { color: inherit; text-decoration: none; }
     a:focus-visible, button:focus-visible { outline: 1px solid var(--white); outline-offset: 6px; }
 
@@ -60,7 +53,6 @@
       transform-origin: center top;
       transition: filter 500ms ease, transform 500ms cubic-bezier(.2,.8,.2,1);
     }
-
     body.navigation-open { overflow: hidden; }
     body.navigation-open .page-shell {
       filter: blur(3px);
@@ -68,7 +60,6 @@
       pointer-events: none;
       user-select: none;
     }
-
     .topbar {
       position: absolute;
       z-index: 30;
@@ -77,11 +68,9 @@
       width: 100%;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
       gap: 20px;
       padding: 22px 32px;
     }
-
     .menu-toggle {
       display: grid;
       width: 40px;
@@ -99,15 +88,10 @@
       width: 25px;
       height: 1px;
       background: currentColor;
-      transition: transform 240ms ease, width 240ms ease;
+      transition: width 240ms ease;
     }
     .menu-toggle:hover span:nth-child(2) { width: 17px; }
-
-    .wordmark {
-      font-family: "Italiana", serif;
-      font-size: 20px;
-      letter-spacing: -.02em;
-    }
+    .wordmark { font-family: "Italiana", serif; font-size: 20px; letter-spacing: -.02em; }
     .wordmark em { color: #aaa; font-style: normal; }
 
     .navigation-overlay {
@@ -123,11 +107,7 @@
       pointer-events: none;
       transition: opacity 400ms ease, visibility 400ms;
     }
-    .navigation-overlay.is-open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
+    .navigation-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
     .navigation-backdrop {
       position: absolute;
       inset: 0;
@@ -156,10 +136,7 @@
       transition: opacity 420ms ease, transform 520ms cubic-bezier(.2,.8,.2,1);
       pointer-events: auto;
     }
-    .navigation-overlay.is-open .navigation-list a {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
+    .navigation-overlay.is-open .navigation-list a { opacity: 1; transform: translate3d(0,0,0); }
     .navigation-overlay.is-open .navigation-list a:nth-child(1) { transition-delay: 80ms; }
     .navigation-overlay.is-open .navigation-list a:nth-child(2) { transition-delay: 140ms; }
     .navigation-overlay.is-open .navigation-list a:nth-child(3) { transition-delay: 200ms; }
@@ -168,12 +145,7 @@
     .navigation-overlay.is-open .navigation-list a:nth-child(6) { transition-delay: 380ms; }
     .navigation-list a:hover { color: #aaa; }
 
-    main {
-      width: 100%;
-      flex: 1;
-      padding: clamp(150px, 23vh, 230px) 32px 100px;
-    }
-
+    main { width: 100%; flex: 1; padding: clamp(150px, 23vh, 230px) 32px 100px; }
     .page-heading {
       max-width: 1200px;
       margin: 0 auto clamp(56px, 9vw, 100px);
@@ -195,18 +167,89 @@
       letter-spacing: .2em;
       text-transform: uppercase;
     }
-
-    .feed-wrap {
-      width: min(100%, 1280px);
-      min-height: 320px;
+    .gallery {
+      width: min(100%, 1200px);
       margin: 0 auto;
-      padding: clamp(12px, 3vw, 36px);
-      border: 1px solid var(--line);
-      background: radial-gradient(ellipse at 50% 0, rgba(255,255,255,.035), transparent 55%);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(20px, 4vw, 54px);
     }
-    .elfsight-app-042a82a4-a12b-480d-bd02-a528fecbf7fd {
-      width: 100%;
-      min-height: 260px;
+    .polaroid {
+      position: relative;
+      min-width: 0;
+      margin: 0;
+      padding: 10px 10px 54px;
+      background: var(--paper);
+      color: #171717;
+      box-shadow: 0 28px 80px rgba(0,0,0,.55);
+      transform: rotate(var(--tilt, 0deg));
+      transition: transform 300ms ease;
+    }
+    .polaroid:hover { transform: translateY(-8px) rotate(0); }
+    .art {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: #141414;
+    }
+    .art::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 55%, rgba(255,255,255,.08));
+      content: "";
+      mix-blend-mode: screen;
+    }
+    .art-1 {
+      background:
+        radial-gradient(ellipse at 62% 38%, #696969 0 4%, transparent 4.5%),
+        radial-gradient(ellipse at 55% 48%, #8c8c86 0 12%, transparent 12.5%),
+        linear-gradient(145deg, #151515 20%, #aaa79f 21% 24%, #262626 25% 62%, #090909);
+    }
+    .art-2 {
+      background:
+        repeating-linear-gradient(90deg, transparent 0 12%, rgba(255,255,255,.12) 12.5% 13%),
+        radial-gradient(circle at 48% 55%, #c6c2b7 0 11%, #555 12% 20%, transparent 20.5%),
+        linear-gradient(145deg, #050505, #373737);
+    }
+    .art-3 {
+      background:
+        linear-gradient(28deg, transparent 47%, rgba(255,255,255,.65) 48% 48.5%, transparent 49%),
+        linear-gradient(155deg, transparent 58%, rgba(210,206,196,.7) 58.5% 60%, transparent 60.5%),
+        radial-gradient(circle at 48% 42%, #777 0 20%, #1b1b1b 20.5% 38%, #050505 38.5%);
+    }
+    .art-4 {
+      background:
+        radial-gradient(ellipse at 50% 44%, transparent 0 22%, #777 22.5% 25%, transparent 25.5%),
+        repeating-radial-gradient(circle at 50% 44%, #2b2b2b 0 9%, #111 9.5% 18%);
+    }
+    .art-5 {
+      background:
+        linear-gradient(125deg, transparent 35%, rgba(210,210,205,.9) 35.5% 36%, transparent 36.5%),
+        radial-gradient(ellipse at 42% 38%, #aaa 0 4%, #333 4.5% 14%, transparent 14.5%),
+        linear-gradient(35deg, #080808 45%, #3b3b3b 46% 65%, #0b0b0b);
+    }
+    .art-6 {
+      background:
+        radial-gradient(ellipse at 50% 50%, #aaa 0 1%, transparent 1.5%),
+        repeating-conic-gradient(from 25deg at 50% 50%, #111 0 8deg, #555 9deg 10deg, #0a0a0a 11deg 20deg);
+    }
+    figcaption {
+      position: absolute;
+      right: 10px;
+      bottom: 19px;
+      left: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-family: "Italiana", serif;
+    }
+    figcaption strong { font-size: 15px; font-weight: 400; }
+    figcaption span {
+      font-family: "DM Mono", monospace;
+      font-size: 8px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
     }
 
     .footer {
@@ -225,11 +268,7 @@
       letter-spacing: .12em;
     }
     .footer span { max-width: 850px; }
-    .footer a {
-      position: relative;
-      flex: 0 0 auto;
-      color: var(--white);
-    }
+    .footer a { position: relative; flex: 0 0 auto; color: var(--white); }
     .footer a::after {
       position: absolute;
       right: 0;
@@ -244,12 +283,19 @@
     }
     .footer a:hover::after { transform: scaleX(1); transform-origin: left; }
 
+    @media (max-width: 800px) {
+      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    }
     @media (max-width: 700px) {
       .topbar { padding: 18px 20px; gap: 12px; }
       main { padding: 140px 20px 72px; }
       .page-heading { margin-bottom: 48px; }
       .page-heading p { max-width: 290px; margin: 16px auto 0; line-height: 1.8; }
-      .feed-wrap { min-height: 280px; padding: 10px; }
+      .gallery { gap: 18px; }
+      .polaroid { padding: 7px 7px 44px; }
+      figcaption { right: 7px; bottom: 14px; left: 7px; }
+      figcaption strong { font-size: 13px; }
+      figcaption span { font-size: 7px; }
       .footer {
         min-height: 130px;
         align-items: flex-start;
@@ -258,7 +304,13 @@
         padding: 28px 20px;
       }
     }
-
+    @media (max-width: 420px) {
+      .gallery { grid-template-columns: 1fr; gap: 24px; }
+      .polaroid { width: min(100%, 340px); justify-self: center; padding: 10px 10px 54px; }
+      figcaption { right: 10px; bottom: 19px; left: 10px; }
+      figcaption strong { font-size: 15px; }
+      figcaption span { font-size: 8px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; }
@@ -278,11 +330,34 @@
 
     <main>
       <header class="page-heading">
-        <h1>Artworks</h1>
-        <p>Selected works · A consuming purpose</p>
+        <h1>Art</h1>
+        <p>Digital art · Drawings · Studies</p>
       </header>
-      <section class="feed-wrap" aria-label="Instagram artworks feed">
-        <div class="elfsight-app-042a82a4-a12b-480d-bd02-a528fecbf7fd" data-elfsight-app-lazy></div>
+      <section class="gallery" aria-label="Selected digital artworks and drawings">
+        <figure class="polaroid" style="--tilt: -3deg">
+          <div class="art art-1" role="img" aria-label="Monochrome abstract study"></div>
+          <figcaption><strong>Surrender</strong><span>Study I</span></figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt: 2deg">
+          <div class="art art-2" role="img" aria-label="Monochrome geometric composition"></div>
+          <figcaption><strong>Fixation</strong><span>Study II</span></figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt: -1deg">
+          <div class="art art-3" role="img" aria-label="Monochrome celestial drawing"></div>
+          <figcaption><strong>Devotion</strong><span>Study III</span></figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt: 2deg">
+          <div class="art art-4" role="img" aria-label="Monochrome eclipse study"></div>
+          <figcaption><strong>Eclipse</strong><span>Study IV</span></figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt: -2deg">
+          <div class="art art-5" role="img" aria-label="Monochrome abstract drawing"></div>
+          <figcaption><strong>The Void</strong><span>Study V</span></figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt: 3deg">
+          <div class="art art-6" role="img" aria-label="Monochrome radial composition"></div>
+          <figcaption><strong>Orbit</strong><span>Study VI</span></figcaption>
+        </figure>
       </section>
     </main>
 
@@ -296,15 +371,14 @@
     <button class="navigation-backdrop" type="button" aria-label="Close navigation"></button>
     <nav class="navigation-list" aria-label="Main navigation">
       <a href="index.html#top">Home</a>
-      <a href="artworks.html" aria-current="page">Art</a>
-      <a href="index.html#socials">Socials</a>
+      <a href="art.html" aria-current="page">Art</a>
+      <a href="socials.html">Socials</a>
       <a href="index.html#hire">Hire</a>
       <a href="index.html#services">More services</a>
       <a href="index.html#privacy">Privacy policy</a>
     </nav>
   </div>
 
-  <script src="https://elfsightcdn.com/platform.js" async></script>
   <script>
     (() => {
       const toggle = document.querySelector(".menu-toggle");
