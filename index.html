@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
-  <meta name="description" content="Ob_xesión — an unshakeable surrender to one consuming purpose.">
+  <meta name="description" content="Ob_xesión — art, devotion, and digital works.">
   <title>Ob_xesión — Art &amp; Devotion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,34 +252,11 @@
       text-shadow: 0 8px 48px rgba(0,0,0,.85);
     }
 
-    .hero-title-final { transition: opacity 800ms ease; }
-    #hero-title.title-reveal-pending .hero-title-final { opacity: 0; }
-    .hero-title-binary {
-      position: absolute;
-      z-index: 1;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .hero-definition {
-      max-width: 530px;
-      margin: 27px auto 0;
-      color: rgba(244,242,237,.72);
-      font-family: "Italiana", serif;
-      font-size: clamp(18px, 2.1vw, 25px);
-      line-height: 1.45;
-      letter-spacing: .015em;
-    }
-
-    .hero-definition em { color: var(--white); }
-
     .triad {
       position: absolute;
       z-index: 2;
       right: 7vw;
-      bottom: 130px;
+      bottom: 88px;
       left: 7vw;
       display: flex;
       justify-content: space-between;
@@ -296,16 +273,13 @@
       left: 32px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       color: var(--muted);
       font-family: "DM Mono", monospace;
       font-size: 9px;
       text-transform: uppercase;
       letter-spacing: .16em;
     }
-
-    .hero-index { display: flex; gap: 14px; align-items: center; }
-    .hero-index i { display: block; width: 48px; height: 1px; background: rgba(255,255,255,.32); }
 
     .hero-actions { display: flex; align-items: center; gap: 24px; }
     .scroll-mark {
@@ -478,32 +452,6 @@
       letter-spacing: .12em;
     }
 
-    .manifesto {
-      min-height: 78vh;
-      display: grid;
-      grid-template-columns: 1fr 1.7fr;
-      align-items: end;
-      gap: 60px;
-      padding: 120px 32px 80px;
-      border-top: 1px solid var(--line);
-    }
-    .manifesto-label {
-      align-self: start;
-      color: var(--muted);
-      font-family: "DM Mono", monospace;
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: .22em;
-    }
-    .manifesto-copy {
-      max-width: 820px;
-      font-family: "Italiana", serif;
-      font-size: clamp(46px, 7vw, 92px);
-      line-height: .98;
-      letter-spacing: -.04em;
-    }
-    .manifesto-copy em { color: #777; font-style: italic; }
-
     .footer {
       display: flex;
       justify-content: space-between;
@@ -542,11 +490,8 @@
       .black-hole { inset: 0; width: 100%; height: 100%; }
       .hero-center { width: 96vw; padding-bottom: 110px; }
       h1 { font-size: clamp(58px, 17vw, 110px); }
-      .hero-definition { max-width: 340px; padding: 0 12px; font-size: 19px; }
-      .triad { right: 6vw; bottom: 122px; left: 6vw; font-size: clamp(17px, 5vw, 25px); }
+      .triad { right: 6vw; bottom: 88px; left: 6vw; font-size: clamp(17px, 5vw, 25px); }
       .hero-meta { right: 20px; bottom: 24px; left: 20px; }
-      .hero-index { gap: 8px; }
-      .hero-index i { width: 20px; }
       .hero-actions { gap: 14px; }
       .social-link { gap: 5px; }
       .social-link svg { width: 15px; height: 15px; }
@@ -559,14 +504,11 @@
       .polaroid--four { left: 40%; top: 57%; }
       .polaroid--five { left: 8%; top: 74%; }
       .glyph-line { letter-spacing: .24em; }
-      .manifesto { grid-template-columns: 1fr; gap: 60px; padding: 100px 20px 60px; }
-      .manifesto-copy { font-size: clamp(42px, 13vw, 68px); }
       .footer { min-height: 130px; align-items: flex-start; flex-direction: column; padding: 28px 20px; gap: 18px; }
       .placeholder-targets { flex-direction: column; padding: 24px 20px; }
     }
 
     @media (max-width: 380px) {
-      .hero-index span:last-child { display: none; }
       .social-link { font-size: 8px; }
     }
 
@@ -592,14 +534,12 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="black-hole" aria-hidden="true"><canvas id="binary-hole"></canvas></div>
       <div class="hero-center">
-        <h1 id="hero-title"><span class="hero-title-final">Ob_xesión</span><canvas class="hero-title-binary" aria-hidden="true"></canvas></h1>
-        <p class="hero-definition">An <em>unshakeable surrender</em>; the quiet act of chaining yourself to a single, consuming purpose.</p>
+        <h1 id="hero-title">Ob_xesión</h1>
       </div>
       <div class="triad" aria-label="Obsession, devotion, addiction">
         <span>obsesión</span><span>devoción</span><span>adicción</span>
       </div>
       <div class="hero-meta">
-        <div class="hero-index"><span>001</span><i aria-hidden="true"></i><span>The beginning</span></div>
         <div class="hero-actions" id="socials">
           <a class="social-link" href="https://www.instagram.com/crxesd_ruslanov?bqrl=MWRudTdoZmlzc3U4ZQ==" target="_blank" rel="noopener noreferrer" aria-label="Visit Instagram">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -644,10 +584,6 @@
       </figure>
     </section>
 
-    <section class="manifesto" id="about">
-      <p class="manifesto-label">Manifesto / 01</p>
-      <p class="manifesto-copy">Ob_xesión is <em>unshakeable surrender.</em> The quiet act of chaining yourself to a single, consuming purpose—until the purpose becomes form.</p>
-    </section>
     <section class="placeholder-targets" aria-label="Future navigation destinations">
       <span id="hire">Hire · Coming soon</span>
       <span id="services">More services · Coming soon</span>
@@ -720,7 +656,7 @@
         const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
         width = bounds.width;
         height = bounds.height;
-        radius = Math.min(width / 8, height / 5);
+        radius = Math.min(width / 8, height / 5.8);
         canvas.width = Math.round(width * pixelRatio);
         canvas.height = Math.round(height * pixelRatio);
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -735,7 +671,7 @@
       }
 
       function build() {
-        const density = width < 700 ? .6 : 1;
+        const density = width < 700 ? .8 : 1.35;
         particles = [];
         LAYERS.forEach((layer) => {
           ["disk", "halo"].forEach((type) => {
@@ -895,159 +831,6 @@
         cancelAnimationFrame(frameId);
         context.clearRect(0, 0, width, height);
         drawScene(performance.now());
-      });
-    })();
-
-    (() => {
-      const title = document.getElementById("hero-title");
-      const finalText = title.querySelector(".hero-title-final");
-      const canvas = title.querySelector(".hero-title-binary");
-      const context = canvas.getContext("2d");
-      const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const palette = ["#ff4d6d", "#ffbe0b", "#3a86ff", "#8338ec", "#06d6a0"];
-      const sprites = [];
-      const particles = [];
-      const startedAt = performance.now();
-      const revealAt = 9.5;
-      const assembleDuration = 1.65;
-      const fadeDuration = 0.85;
-      let width = 0;
-      let height = 0;
-      let digitSize = 10;
-      let frame = 0;
-      let timer = 0;
-      let finished = false;
-
-      title.classList.add("title-reveal-pending");
-
-      function finish() {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        cancelAnimationFrame(frame);
-        context.clearRect(0, 0, width, height);
-        canvas.style.visibility = "hidden";
-        title.classList.remove("title-reveal-pending");
-      }
-
-      function createSprites() {
-        for (const color of palette) {
-          for (const bit of ["0", "1"]) {
-            const sprite = document.createElement("canvas");
-            sprite.width = 48;
-            sprite.height = 48;
-            const spriteContext = sprite.getContext("2d");
-            spriteContext.font = "32px monospace";
-            spriteContext.textAlign = "center";
-            spriteContext.textBaseline = "middle";
-            spriteContext.fillStyle = color;
-            spriteContext.fillText(bit, 24, 24);
-            sprites.push({ color, bit, image: sprite });
-          }
-        }
-      }
-
-      function ease(value) {
-        const t = Math.max(0, Math.min(1, value));
-        return t * t * (3 - 2 * t);
-      }
-
-      function resize() {
-        if (finished) return;
-        const bounds = canvas.getBoundingClientRect();
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        width = bounds.width;
-        height = bounds.height;
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-        const mask = document.createElement("canvas");
-        mask.width = Math.max(1, Math.ceil(width));
-        mask.height = Math.max(1, Math.ceil(height));
-        const maskContext = mask.getContext("2d");
-        const style = window.getComputedStyle(title);
-        const fontSize = parseFloat(style.fontSize);
-        maskContext.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        maskContext.textAlign = "center";
-        maskContext.textBaseline = "middle";
-        if ("letterSpacing" in maskContext) maskContext.letterSpacing = style.letterSpacing;
-        maskContext.fillStyle = "#fff";
-        maskContext.fillText(finalText.textContent.trim(), width / 2, height / 2);
-
-        const image = maskContext.getImageData(0, 0, mask.width, mask.height);
-        const cellSize = Math.max(8, Math.min(14, fontSize * 0.105));
-        digitSize = cellSize;
-        const isAssembling = (performance.now() - startedAt) / 1000 >= revealAt;
-        particles.length = 0;
-        for (let y = cellSize / 2; y < height; y += cellSize) {
-          for (let x = cellSize / 2; x < width; x += cellSize) {
-            const offset = (Math.floor(y) * mask.width + Math.floor(x)) * 4 + 3;
-            if (image.data[offset] < 48) continue;
-            const targetX = x;
-            const targetY = y;
-            const sprite = sprites[Math.floor(Math.random() * sprites.length)];
-            particles.push({
-              targetX,
-              targetY,
-              originX: isAssembling ? targetX : Math.random() * width,
-              originY: isAssembling ? targetY : Math.random() * height,
-              phase: Math.random() * Math.PI * 2,
-              sprite
-            });
-          }
-        }
-        if (!particles.length) finish();
-      }
-
-      function draw() {
-        if (finished) return;
-        const elapsed = (performance.now() - startedAt) / 1000;
-        const phase = elapsed - revealAt;
-        if (phase >= assembleDuration + fadeDuration) {
-          finish();
-          return;
-        }
-
-        if (phase >= assembleDuration) title.classList.remove("title-reveal-pending");
-        const progress = ease(phase / assembleDuration);
-        const fade = phase <= assembleDuration
-          ? 0
-          : ease((phase - assembleDuration) / fadeDuration);
-        context.clearRect(0, 0, width, height);
-        for (const particle of particles) {
-          const jitter = (1 - progress) * 2;
-          const x = particle.originX + (particle.targetX - particle.originX) * progress
-            + Math.sin(elapsed * 8 + particle.phase) * jitter;
-          const y = particle.originY + (particle.targetY - particle.originY) * progress
-            + Math.cos(elapsed * 8 + particle.phase) * jitter;
-          context.globalAlpha = (1 - fade) * (0.82 + Math.sin(elapsed * 5 + particle.phase) * 0.18);
-          context.drawImage(particle.sprite.image, x - digitSize / 2, y - digitSize / 2, digitSize, digitSize);
-        }
-        context.globalAlpha = 1;
-        frame = requestAnimationFrame(draw);
-      }
-
-      function startReveal() {
-        if (finished || motionPreference.matches) {
-          finish();
-          return;
-        }
-        const delay = Math.max(0, startedAt + revealAt * 1000 - performance.now());
-        timer = setTimeout(() => {
-          frame = requestAnimationFrame(draw);
-        }, delay);
-      }
-
-      createSprites();
-      window.addEventListener("resize", resize, { passive: true });
-      motionPreference.addEventListener?.("change", () => {
-        if (motionPreference.matches) finish();
-      });
-      Promise.resolve(document.fonts?.ready).then(() => {
-        if (finished) return;
-        resize();
-        startReveal();
       });
     })();
 
