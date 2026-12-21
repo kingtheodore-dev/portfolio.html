@@ -25,9 +25,23 @@
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15';
   document.body.appendChild(cv);
   const c = cv.getContext('2d');
+  const digitSize = 11;
+  let digits = [];
   function size(){
     const d = Math.min(devicePixelRatio || 1, 2);
-    cv.width = innerWidth * d; cv.height = innerHeight * d; c.setTransform(d,0,0,d,0,0);
+    cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); c.setTransform(d,0,0,d,0,0);
+    digits = ['0', '1'].map(bit => {
+      const sprite = document.createElement('canvas');
+      sprite.width = sprite.height = Math.ceil(digitSize * 2 * d);
+      const spriteContext = sprite.getContext('2d');
+      spriteContext.scale(d, d);
+      spriteContext.fillStyle = '#fff';
+      spriteContext.font = `${digitSize}px monospace`;
+      spriteContext.textAlign = 'center';
+      spriteContext.textBaseline = 'middle';
+      spriteContext.fillText(bit, digitSize, digitSize);
+      return sprite;
+    });
   }
   addEventListener('resize', () => { size(); release(); });
   size();
@@ -87,7 +101,6 @@
   function frame(now){
     const t = now / 1000, H = innerHeight, g = gallery.getBoundingClientRect();
     c.clearRect(0, 0, innerWidth, H);
-    c.fillStyle = '#fff'; c.font = '11px monospace';
     for (const {el, dots, i} of cards){
       if (held) continue;
       const w = el.offsetWidth, h = el.offsetHeight;
@@ -108,7 +121,8 @@
         const away = forming ? 1 - ease(born) : 0;
         const x = left + d.u*w + d.x*away + (breaking ? d.x*.25*gone : 0);
         const y = top + d.v*h + d.y*away + (breaking ? gone*gone*(250 + d.v*350) : 0);
-        c.fillText(Math.floor(t*3 + d.p) & 1, x + Math.sin(t*2 + d.p)*3, y);
+        const digit = digits[Math.floor(t*3 + d.p) & 1];
+        c.drawImage(digit, x + Math.sin(t*2 + d.p)*3 - digitSize/2, y - digitSize/2, digitSize, digitSize);
       }
     }
     requestAnimationFrame(frame);
