@@ -678,248 +678,223 @@
       const canvas = document.getElementById("binary-hole");
       const context = canvas.getContext("2d");
       const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const TIMES = { gather: 3, star: 4.2, explode: 5.5, finish: 9.5 };
-      const TILT = 0.28;
+      const TIMES = { gather: 3, star: 4.2, boom: 5.5, settle: 9.5 };
+      const TILT = 0.16;
       const LAYERS = [
-        { disk: 420, halo: 190, speed: 0.12, radius: [1.06, 1.42], size: [8, 13] },
-        { disk: 280, halo: 140, speed: 0.31, radius: [1.28, 1.95], size: [7, 12] },
-        { disk: 180, halo: 90, speed: 0.72, radius: [1.72, 2.8], size: [6, 11] }
+        { disk: 900, halo: 600, r: [1.15, 1.9], h: [1.08, 1.3], speed: [0.10, 0.12] },
+        { disk: 550, halo: 300, r: [1.9, 2.8], h: [1.3, 1.55], speed: [0.15, 0.50] },
+        { disk: 300, halo: 120, r: [2.8, 3.8], h: [1.55, 1.85], speed: [0.65, 0.80] }
       ];
-      const diskParticles = [];
-      const haloParticles = [];
-      const sprites = {};
       let width = 0;
       let height = 0;
-      let centerX = 0;
-      let centerY = 0;
-      let horizonRadius = 0;
-      let startTime = performance.now();
-      let frame = 0;
+      let radius = 0;
+      let glyphs;
+      let particles = [];
+      let startedAt = null;
+      let frameId = 0;
       let isVisible = true;
 
-      function createSprites() {
-        for (const bit of ["0", "1"]) {
-          const sprite = document.createElement("canvas");
-          sprite.width = 64;
-          sprite.height = 64;
-          const spriteContext = sprite.getContext("2d");
-          spriteContext.font = "48px monospace";
-          spriteContext.textAlign = "center";
-          spriteContext.textBaseline = "middle";
-          spriteContext.fillStyle = "#fff";
-          spriteContext.fillText(bit, 32, 32);
-          sprites[bit] = sprite;
-        }
+      function randomBetween(min, max) { return min + Math.random() * (max - min); }
+      function clamp(value) { return Math.max(0, Math.min(1, value)); }
+      function ease(value) {
+        const t = clamp(value);
+        return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       }
 
-      function randomBetween(min, max) {
-        return min + Math.random() * (max - min);
-      }
-
-      function makeParticle(layer, type) {
-        const [minRadius, maxRadius] = layer.radius;
-        const [minSize, maxSize] = layer.size;
-        const angle = type === "halo" ? Math.random() * Math.PI : Math.random() * Math.PI * 2;
-        return {
-          type,
-          angle,
-          side: Math.random() < 0.5 ? -1 : 1,
-          radius: randomBetween(minRadius, maxRadius),
-          speed: layer.speed * randomBetween(0.65, 1.35) * (Math.random() < 0.5 ? -1 : 1),
-          size: randomBetween(minSize, maxSize),
-          opacity: randomBetween(0.48, 1),
-          flipInterval: randomBetween(0.24, 1.2),
-          flipOffset: Math.floor(Math.random() * 2),
-          originX: Math.random() * width,
-          originY: Math.random() * height,
-          starAngle: Math.random() * Math.PI * 2,
-          burstAngle: Math.random() * Math.PI * 2,
-          burstDistance: randomBetween(horizonRadius * 1.4, Math.hypot(width, height) * 0.58)
-        };
+      function makeGlyph(character, size, pixelRatio) {
+        const glyph = document.createElement("canvas");
+        glyph.width = glyph.height = Math.ceil(size * 1.4 * pixelRatio);
+        const glyphContext = glyph.getContext("2d");
+        glyphContext.scale(pixelRatio, pixelRatio);
+        glyphContext.fillStyle = "#fff";
+        glyphContext.font = `${size}px "Courier New", monospace`;
+        glyphContext.textAlign = "center";
+        glyphContext.textBaseline = "middle";
+        glyphContext.fillText(character, size * .7, size * .7);
+        return glyph;
       }
 
       function resize() {
-        cancelAnimationFrame(frame);
+        cancelAnimationFrame(frameId);
         const bounds = canvas.getBoundingClientRect();
         const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
         width = bounds.width;
         height = bounds.height;
-        centerX = width / 2;
-        centerY = height * 0.43;
-        horizonRadius = Math.min(width * 0.18, height * 0.27);
+        radius = Math.min(width / 8, height / 5);
         canvas.width = Math.round(width * pixelRatio);
         canvas.height = Math.round(height * pixelRatio);
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-        diskParticles.length = 0;
-        haloParticles.length = 0;
-        const countScale = width < 600 ? 0.56 : 1;
-
-        for (const layer of LAYERS) {
-          for (let i = 0; i < Math.round(layer.disk * countScale); i += 1) {
-            diskParticles.push(makeParticle(layer, "disk"));
-          }
-          for (let i = 0; i < Math.round(layer.halo * countScale); i += 1) {
-            haloParticles.push(makeParticle(layer, "halo"));
-          }
-        }
-        drawScene();
-      }
-
-      function ease(value) {
-        const t = Math.max(0, Math.min(1, value));
-        return t * t * (3 - 2 * t);
-      }
-
-      function orbitalPoint(particle, elapsed) {
-        const angle = particle.angle + particle.speed * elapsed;
-        if (particle.type === "halo") {
-          const radius = horizonRadius * particle.radius;
-          return {
-            x: centerX + Math.cos(angle) * radius,
-            y: centerY + particle.side * Math.sin(angle) * radius
-          };
-        }
-        const radius = horizonRadius * particle.radius;
-        return {
-          x: centerX + Math.cos(angle) * radius,
-          y: centerY + Math.sin(angle) * radius * TILT
+        const size = Math.max(7, radius * .11);
+        glyphs = {
+          size: size * 1.4,
+          images: [makeGlyph("0", size, pixelRatio), makeGlyph("1", size, pixelRatio)]
         };
-      }
-
-      function starPoint(particle, elapsed) {
-        const pulse = 1 + Math.sin((elapsed - TIMES.gather) * 8) * 0.065;
-        const shape = 0.55 + 0.45 * Math.cos((particle.starAngle - Math.PI / 2) * 5);
-        const radius = horizonRadius * (0.18 + shape * 0.7) * pulse;
-        return {
-          x: centerX + Math.cos(particle.starAngle) * radius,
-          y: centerY + Math.sin(particle.starAngle) * radius
-        };
-      }
-
-      function explosionPoint(particle) {
-        const star = starPoint(particle, TIMES.star);
-        return {
-          x: star.x + Math.cos(particle.burstAngle) * particle.burstDistance,
-          y: star.y + Math.sin(particle.burstAngle) * particle.burstDistance
-        };
-      }
-
-      function particlePoint(particle, elapsed) {
-        if (elapsed < TIMES.gather) {
-          const star = starPoint(particle, TIMES.gather);
-          const progress = ease(elapsed / TIMES.gather);
-          return {
-            x: particle.originX + (star.x - particle.originX) * progress,
-            y: particle.originY + (star.y - particle.originY) * progress
-          };
-        }
-        if (elapsed < TIMES.star) return starPoint(particle, elapsed);
-        if (elapsed < TIMES.explode) {
-          const start = starPoint(particle, TIMES.star);
-          const progress = ease((elapsed - TIMES.star) / (TIMES.explode - TIMES.star));
-          return {
-            x: start.x + Math.cos(particle.burstAngle) * particle.burstDistance * progress,
-            y: start.y + Math.sin(particle.burstAngle) * particle.burstDistance * progress
-          };
-        }
-
-        const target = orbitalPoint(particle, elapsed);
-        if (elapsed >= TIMES.finish) return target;
-        const start = explosionPoint(particle);
-        const progress = ease((elapsed - TIMES.explode) / (TIMES.finish - TIMES.explode));
-        const spiral = (1 - progress) * Math.sin(progress * Math.PI * 4 + particle.angle) * horizonRadius * 0.2;
-        return {
-          x: start.x + (target.x - start.x) * progress + Math.cos(particle.burstAngle + progress * Math.PI * 4) * spiral,
-          y: start.y + (target.y - start.y) * progress + Math.sin(particle.burstAngle + progress * Math.PI * 4) * spiral
-        };
-      }
-
-      function drawParticle(particle, point, elapsed, alpha = 1) {
-        const bit = (Math.floor(elapsed / particle.flipInterval) + particle.flipOffset) % 2 ? "1" : "0";
-        const size = particle.size * (particle.type === "disk" ? 1 + Math.sin(particle.angle + particle.speed * elapsed) * 0.08 : 1);
-        context.globalAlpha = particle.opacity * alpha;
-        context.drawImage(sprites[bit], point.x - size / 2, point.y - size / 2, size, size);
-      }
-
-      function drawHorizon(alpha) {
-        context.save();
-        context.globalAlpha = alpha;
-        context.fillStyle = "#000";
-        context.beginPath();
-        context.arc(centerX, centerY, horizonRadius, 0, Math.PI * 2);
-        context.fill();
-        context.restore();
-      }
-
-      function drawFlash(elapsed) {
-        const strength = 0.24 * Math.exp(-Math.pow((elapsed - 4.32) / 0.3, 2));
-        if (strength < 0.002) return;
-        const glow = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, horizonRadius * 2.2);
-        glow.addColorStop(0, `rgba(255,255,255,${strength})`);
-        glow.addColorStop(1, "rgba(255,255,255,0)");
-        context.fillStyle = glow;
-        context.fillRect(centerX - horizonRadius * 2.2, centerY - horizonRadius * 2.2, horizonRadius * 4.4, horizonRadius * 4.4);
-      }
-
-      function drawScene() {
-        const elapsed = motionPreference.matches
-          ? TIMES.finish
-          : (performance.now() - startTime) / 1000;
+        build();
         context.clearRect(0, 0, width, height);
-        context.globalAlpha = 1;
-
-        if (elapsed >= TIMES.star && elapsed < TIMES.explode) drawFlash(elapsed);
-
-        if (elapsed < TIMES.explode) {
-          for (const particle of haloParticles) {
-            drawParticle(particle, particlePoint(particle, elapsed), elapsed);
-          }
-          for (const particle of diskParticles) {
-            drawParticle(particle, particlePoint(particle, elapsed), elapsed);
-          }
-        } else {
-          const horizonAlpha = ease((elapsed - TIMES.explode) / 0.55);
-          for (const particle of haloParticles) {
-            const point = particlePoint(particle, elapsed);
-            if (point.y < centerY) drawParticle(particle, point, elapsed, 0.88);
-          }
-
-          const diskPoints = diskParticles.map((particle) => ({
-            particle,
-            point: particlePoint(particle, elapsed),
-            front: Math.sin(particle.angle + particle.speed * elapsed) > 0
-          }));
-          for (const item of diskPoints) {
-            if (!item.front) drawParticle(item.particle, item.point, elapsed, 0.78);
-          }
-          drawHorizon(horizonAlpha);
-          for (const item of diskPoints) {
-            if (item.front) drawParticle(item.particle, item.point, elapsed);
-          }
-          for (const particle of haloParticles) {
-            const point = particlePoint(particle, elapsed);
-            if (point.y >= centerY) drawParticle(particle, point, elapsed, 0.88);
-          }
-        }
-
-        context.globalAlpha = 1;
-        if (!motionPreference.matches && isVisible) frame = requestAnimationFrame(drawScene);
+        drawScene(performance.now());
       }
 
-      createSprites();
+      function build() {
+        const density = width < 700 ? .6 : 1;
+        particles = [];
+        LAYERS.forEach((layer) => {
+          ["disk", "halo"].forEach((type) => {
+            const [minRadius, maxRadius] = type === "disk" ? layer.r : layer.h;
+            for (let i = 0; i < layer[type] * density; i += 1) {
+              particles.push({
+                type,
+                r: randomBetween(minRadius, maxRadius),
+                a: randomBetween(0, Math.PI * 2),
+                speed: randomBetween(...layer.speed),
+                alpha: randomBetween(.35, 1),
+                flip: randomBetween(1, 4),
+                phase: randomBetween(0, 2),
+                sx: randomBetween(-.5, .5),
+                sy: randomBetween(-.5, .5),
+                sa: randomBetween(0, Math.PI * 2),
+                sr: Math.sqrt(Math.random()),
+                burst: randomBetween(2, 6)
+              });
+            }
+          });
+        });
+      }
+
+      function orbit(particle, time) {
+        const angle = particle.a + time * particle.speed;
+        const sin = Math.sin(angle);
+        const cos = Math.cos(angle);
+        if (particle.type === "disk") {
+          return {
+            x: cos * particle.r * radius,
+            y: sin * particle.r * radius * TILT,
+            front: sin > 0,
+            alpha: particle.alpha
+          };
+        }
+        const haloRadius = sin < 0 ? particle.r : 1.03 + (particle.r - 1.03) * .35;
+        return {
+          x: cos * haloRadius * radius,
+          y: sin * haloRadius * radius,
+          front: false,
+          alpha: particle.alpha * (sin < 0 ? 1 : .55)
+        };
+      }
+
+      function position(particle, time) {
+        const starAngle = particle.sa + time * 1.2;
+        const star = {
+          x: Math.cos(starAngle) * particle.sr * radius * .9,
+          y: Math.sin(starAngle) * particle.sr * radius * .9
+        };
+        if (time < TIMES.gather) {
+          const progress = ease(time / TIMES.gather);
+          return {
+            x: particle.sx * width * (1 - progress) + star.x * progress,
+            y: particle.sy * height * (1 - progress) + star.y * progress,
+            alpha: particle.alpha
+          };
+        }
+        if (time < TIMES.star) {
+          const pulse = 1 + .12 * Math.sin((time - TIMES.gather) * 14);
+          return { x: star.x * pulse, y: star.y * pulse, alpha: 1 };
+        }
+        const burstX = Math.cos(particle.sa) * particle.burst * radius;
+        const burstY = Math.sin(particle.sa) * particle.burst * radius;
+        if (time < TIMES.boom) {
+          const progress = 1 - Math.pow(1 - (time - TIMES.star) / (TIMES.boom - TIMES.star), 3);
+          const scale = 1 + .12 * Math.sin((TIMES.star - TIMES.gather) * 14);
+          return {
+            x: star.x * scale * (1 - progress) + burstX * progress,
+            y: star.y * scale * (1 - progress) + burstY * progress,
+            alpha: particle.alpha
+          };
+        }
+        const target = orbit(particle, time);
+        if (time >= TIMES.settle) return target;
+        const progress = ease((time - TIMES.boom) / (TIMES.settle - TIMES.boom));
+        const turn = 2.5;
+        const cosBack = Math.cos(-turn);
+        const sinBack = Math.sin(-turn);
+        const x = (burstX * cosBack - burstY * sinBack) * (1 - progress) + target.x * progress;
+        const y = (burstX * sinBack + burstY * cosBack) * (1 - progress) + target.y * progress;
+        const cosTurn = Math.cos(turn * (1 - progress));
+        const sinTurn = Math.sin(turn * (1 - progress));
+        return {
+          x: x * cosTurn - y * sinTurn,
+          y: x * sinTurn + y * cosTurn,
+          front: target.front,
+          alpha: target.alpha
+        };
+      }
+
+      function drawParticle(particle, point, time) {
+        const bit = Math.floor(time * particle.flip + particle.phase) & 1;
+        context.globalAlpha = point.alpha;
+        context.drawImage(
+          glyphs.images[bit],
+          width / 2 + point.x - glyphs.size / 2,
+          height / 2 + point.y - glyphs.size / 2,
+          glyphs.size,
+          glyphs.size
+        );
+      }
+
+      function drawScene(now) {
+        if (startedAt === null) startedAt = now - (motionPreference.matches ? TIMES.settle * 1000 : 0);
+        const time = motionPreference.matches ? TIMES.settle : (now - startedAt) / 1000;
+        if (motionPreference.matches) {
+          context.clearRect(0, 0, width, height);
+        } else {
+          context.globalAlpha = 1;
+          context.fillStyle = "rgba(0,0,0,.4)";
+          context.fillRect(0, 0, width, height);
+        }
+
+        const frontParticles = [];
+        particles.forEach((particle) => {
+          const point = position(particle, time);
+          if (point.front) frontParticles.push([particle, point]);
+          else drawParticle(particle, point, time);
+        });
+
+        const hole = ease(clamp((time - TIMES.boom) / 2.5));
+        if (hole > 0) {
+          context.globalAlpha = 1;
+          context.fillStyle = "#000";
+          context.beginPath();
+          context.arc(width / 2, height / 2, radius * hole, 0, Math.PI * 2);
+          context.fill();
+        }
+        frontParticles.forEach(([particle, point]) => drawParticle(particle, point, time));
+
+        const flash = time >= TIMES.star ? 1 - (time - TIMES.star) / .6 : 0;
+        if (flash > 0) {
+          const glow = context.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, radius * 4);
+          glow.addColorStop(0, `rgba(255,255,255,${flash})`);
+          glow.addColorStop(1, "rgba(255,255,255,0)");
+          context.globalAlpha = 1;
+          context.fillStyle = glow;
+          context.fillRect(0, 0, width, height);
+        }
+        context.globalAlpha = 1;
+        if (!motionPreference.matches && isVisible) frameId = requestAnimationFrame(drawScene);
+      }
+
       resize();
       window.addEventListener("resize", resize, { passive: true });
       if ("IntersectionObserver" in window) {
         const visibilityObserver = new IntersectionObserver(([entry]) => {
           isVisible = entry.isIntersecting;
-          cancelAnimationFrame(frame);
-          if (isVisible && !motionPreference.matches) frame = requestAnimationFrame(drawScene);
+          cancelAnimationFrame(frameId);
+          if (isVisible && !motionPreference.matches) frameId = requestAnimationFrame(drawScene);
         });
         visibilityObserver.observe(canvas);
       }
       motionPreference.addEventListener?.("change", () => {
-        cancelAnimationFrame(frame);
-        drawScene();
+        cancelAnimationFrame(frameId);
+        context.clearRect(0, 0, width, height);
+        drawScene(performance.now());
       });
     })();
 
