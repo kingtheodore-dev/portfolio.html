@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suit Up</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1c}
+canvas{display:block;touch-action:none}
+div{position:fixed;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 8px}
+button{font:600 1rem system-ui;color:#fff;background:#161a2bdd;border:1px solid #fff6;border-radius:30px;padding:12px 16px;cursor:pointer}
+button[aria-pressed=true]{background:#c8202f}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),rnd=(a,b)=>a+Math.random()*(b-a);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,300),gfx=new T.WebGLRenderer({antialias:true});
+gfx.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(gfx.domElement);
+const resize=()=>{gfx.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+addEventListener('resize',resize);resize();
+scene.background=new T.Color(0x0b0e1c);scene.fog=new T.Fog(0x0b0e1c,18,60);
+
+/* ===== Suits: a main, b second, c trim, g glow, m shine ===== */
+const SUITS={
+ 'Mark 1':['#c8202f','#1c1c24','#e9b44c','#ffd36b',.25],
+ 'Poison':['#141118','#2b1740','#7dff5a','#b6ff3b',.7],
+ 'Antidote':['#edeff2','#d4e8bf','#8200a5','#4900c4',.3],
+ 'Iron':['#a50f1e','#4d0810','#ffcf5c','#8ff6ff',1.2],
+ 'Hybrid':['#8f1220','#121218','#ff6a2b','#ffef5a',.5]
+};
+/* one shared "liquid" shader: the new color spreads from the chest */
+const shared={p:{value:2},shine:{value:.25},oldShine:{value:.25}};
+const roles=[0,1,2,3].map(i=>({from:{value:new T.Color(SUITS['Mark 1'][i])},to:{value:new T.Color(SUITS['Mark 1'][i])}}));
+const suit=roles.map((u,i)=>new T.ShaderMaterial({uniforms:{...u,...shared},
+vertexShader:`varying vec3 w,n;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*q;}`,
+fragmentShader:`uniform vec3 from,to;uniform float p,shine,oldShine;varying vec3 w,n;
+void main(){
+ float wave=sin(w.x*9.+sin(w.y*7.))*sin(w.y*8.+w.z*6.)*.12;
+ float edge=p-(distance(w,vec3(0.,2.6,0.))*.33+wave+.15);
+ vec3 base=edge>0.?to:from,N=normalize(n),L=normalize(vec3(.5,.8,.7)),E=normalize(cameraPosition-w);
+ float s=edge>0.?shine:oldShine,d=max(dot(N,L),0.);
+ vec3 c=base*(.35+.8*d)+vec3(pow(max(dot(reflect(-L,N),E),0.),30.)*s)+vec3(.25,.35,.7)*pow(1.-max(dot(N,E),0.),3.);
+ ${i==3?'c=base*1.3;':''}
+ if(p<1.9&&edge>0.&&edge<.08)c=vec3(.03,0.,.05)+to*.4;
+ gl_FragColor=vec4(c,1.);}`}));
+const [A,B,TRIM,GLOW]=suit,skin=new T.MeshLambertMaterial({color:0xc68a64}),hair=new T.MeshLambertMaterial({color:0x17100c});
+
+/* ===== Build the fighter ===== */
+const hero=new T.Group();scene.add(hero);
+const ball=new T.SphereGeometry(1,24,18),box=new T.BoxGeometry(1,1,1);
+function add(parent,geo,mat,p,s){const m=new T.Mesh(geo,mat);m.position.copy(p);if(s)m.scale.copy(s);parent.add(m);return m}
+function limb(parent,a,b,r1,r2,mat){
+ const d=b.clone().sub(a),m=add(parent,new T.CylinderGeometry(r2,r1,d.length(),18),mat,a.clone().add(b).multiplyScalar(.5));
+ m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());
+ add(parent,ball,mat,a,V(r1,r1,r1));add(parent,ball,mat,b,V(r2,r2,r2))}
+/* legs: wide battle stance */
+for(const s of[-1,1]){
+ const knee=V(s*.72,.95,.18),foot=V(s*.95,.18,s<0?.35:-.25);
+ limb(hero,V(s*.26,1.7,0),knee,.27,.19,B);limb(hero,knee,foot,.2,.13,A);
+ add(hero,ball,B,foot.clone().add(V(0,-.06,.15)),V(.18,.13,.34))}
+const body=new T.Group();hero.add(body);
+limb(body,V(0,1.8,0),V(0,2.25,0),.34,.36,B);
+limb(body,V(0,2.2,0),V(0,2.85,0),.36,.56,A);
+add(body,ball,A,V(0,2.82,0),V(.66,.28,.4));
+add(body,box,TRIM,V(0,1.92,0),V(.78,.12,.66));
+for(const s of[-1,1])add(body,box,B,V(s*.17,2.68,.48),V(.09,.62,.08)).rotation.z=-s*.55;
+const core=add(body,new T.OctahedronGeometry(.17),GLOW,V(0,2.62,.53),V(1,1,.5));
+/* arms: guard up in front, other fist low */
+[[V(-.66,2.82,0),V(-1.05,2.28,.3),V(-.55,2.75,.88)],[V(.66,2.82,0),V(1.12,2.32,-.1),V(1.05,1.9,.42)]].forEach(([sh,el,fist])=>{
+ limb(body,sh,el,.22,.15,B);limb(body,el,fist,.16,.12,A);add(body,ball,B,fist,V(.19,.19,.19))});
+/* head, hair and visor */
+const head=new T.Group();head.position.set(0,3.38,.04);body.add(head);
+limb(body,V(0,2.9,0),V(0,3.2,.03),.15,.14,B);
+add(head,ball,skin,V(0,0,0),V(.3,.34,.3));
+add(head,ball,hair,V(0,.14,-.05),V(.33,.27,.33));
+add(head,ball,B,V(0,.02,.05),V(.31,.1,.29));
+for(const s of[-1,1])add(head,box,GLOW,V(s*.11,.03,.335),V(.13,.035,.03));
+/* Hybrid extras: more eyes and four blade wings */
+const eyes=new T.Group();head.add(eyes);
+for(const x of[-.19,-.07,.07,.19])add(eyes,ball,GLOW,V(x,.13,.3-Math.abs(x)*.25),V(.035,.035,.035));
+const wings=new T.Group();wings.position.set(0,2.6,-.35);body.add(wings);
+for(const s of[-1,1])for(const [a,len] of[[.6,2.1],[-.25,1.6]]){
+ const w=new T.Group();w.rotation.set(0,s*.35,s>0?a:Math.PI-a);wings.add(w);
+ add(w,new T.ConeGeometry(.2,len,4),TRIM,V(len/2+.1,0,0),V(1,1,.25)).rotation.z=-Math.PI/2}
+
+/* ===== Night rooftop ===== */
+scene.add(new T.HemisphereLight(0x8fa6ff,0x201820,.9));
+const lambert=c=>new T.MeshLambertMaterial({color:c});
+add(scene,box,lambert(0x2b2f3d),V(0,-.5,0),V(9,1,9));
+for(const s of[-1,1]){add(scene,box,lambert(0x454a5c),V(s*4.4,.2,0),V(.3,.4,9));add(scene,box,lambert(0x454a5c),V(0,.2,s*4.4),V(9,.4,.3))}
+function windows(){const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');
+ g.fillStyle='#10142a';g.fillRect(0,0,64,128);
+ for(let y=4;y<128;y+=9)for(let x=4;x<64;x+=11)if(Math.random()<.4){g.fillStyle=Math.random()<.7?'#ffd98a':'#7fd8ff';g.fillRect(x,y,6,4)}
+ return new T.MeshBasicMaterial({map:new T.CanvasTexture(c)})}
+const walls=[windows(),windows(),windows()];
+for(let i=0;i<60;i++){const a=i/60*6.283+rnd(-.05,.05),r=rnd(16,38),h=rnd(8,22);
+ add(scene,box,walls[i%3],V(Math.cos(a)*r,h/2-14,Math.sin(a)*r),V(rnd(2,4),h,rnd(2,4)))}
+add(scene,ball,new T.MeshBasicMaterial({color:0xfff3cf,fog:false}),V(-20,18,-40),V(3,3,3));
+const sp=[];for(let i=0;i<600;i++)sp.push(rnd(-90,90),rnd(8,70),rnd(-90,90));
+const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));
+scene.add(new T.Points(sg,new T.PointsMaterial({size:.25,fog:false})));
+
+/* ===== Buttons and the suit swap ===== */
+let now='Mark 1',big=0,yaw=.35,drag=null;
+const bar=document.getElementById('bar');
+function wear(name){
+ if(name==now||shared.p.value<1.9)return;
+ const next=SUITS[name];
+ roles.forEach((u,i)=>{u.from.value.copy(u.to.value);u.to.value.set(next[i])});
+ shared.oldShine.value=shared.shine.value;shared.shine.value=next[4];shared.p.value=0;now=name;press();
+}
+const press=()=>[...bar.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent==now));
+for(const n in SUITS){const b=document.createElement('button');b.textContent=n;b.onclick=()=>wear(n);bar.append(b)}
+press();
+/* drag left or right to turn around him (no zoom) */
+const el=gfx.domElement;
+el.onpointerdown=e=>{drag=e.clientX;el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(drag!==null){yaw-=(e.clientX-drag)*.01;drag=e.clientX}};
+el.onpointerup=el.onpointercancel=()=>drag=null;
+
+let last;
+function frame(ms){
+ const t=ms/1000,dt=Math.min(.05,last?t-last:0);last=t;
+ shared.p.value=Math.min(2,shared.p.value+dt*1.2);
+ big+=((now=='Hybrid'?1:0)-big)*Math.min(1,dt*3);
+ hero.scale.set(1+.14*big,1+.12*big,1+.14*big);
+ wings.scale.setScalar(.001+big);eyes.scale.setScalar(big>.5?1:.001);
+ core.scale.setScalar(now=='Iron'?1.35:1);core.scale.z=.6;
+ /* gentle breathing and watchful head */
+ body.position.y=Math.sin(t*2)*.035;body.rotation.y=Math.sin(t*.9)*.05;head.rotation.y=Math.sin(t*.6)*.2;
+ const d=cam.aspect<1?5.2/cam.aspect*.9+3:9.5;
+ cam.position.set(Math.sin(yaw)*d,3.2,Math.cos(yaw)*d);cam.lookAt(0,1.9,0);
+ gfx.render(scene,cam);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
