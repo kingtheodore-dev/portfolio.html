@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A universe from your name</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#03040c;color:#fff;font-family:Georgia,serif;text-align:center}
+canvas{display:block;touch-action:none}
+form{position:fixed;left:0;right:0;bottom:18px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
+input,button{font:1rem Georgia,serif;color:#fff;background:#111a;border:1px solid #fff7;border-radius:30px;padding:11px 16px}
+input{width:min(280px,70vw)}
+h1{position:fixed;top:12px;left:0;right:0;margin:0;font-weight:400;letter-spacing:.08em;pointer-events:none;overflow-wrap:anywhere}
+#note{position:fixed;top:62px;left:8%;right:8%;pointer-events:none;font-size:1.3rem;text-shadow:0 0 12px #000,0 0 6px #ff8fc7;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1 id="title"></h1><div id="note"></div>
+<form id="f">
+ <input id="name" placeholder="Type a name" maxlength="30" required>
+ <input id="msg" placeholder="Secret message (optional)" maxlength="120">
+ <button>Create</button><button type="button" id="share">Copy link</button><button type="button" id="back" hidden>Back</button>
+</form>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,$=id=>document.getElementById(id);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,1000),gfx=new T.WebGLRenderer({antialias:true});
+gfx.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(gfx.domElement);
+const resize=()=>{gfx.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+addEventListener('resize',resize);resize();
+scene.add(new T.AmbientLight(0x445066));scene.add(new T.PointLight(0xfff1d0,1.6));
+
+/* ===== The name becomes a seed, so the same name always makes the same universe ===== */
+function seeded(text){
+ let h=2166136261;for(const ch of text){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}
+ return ()=>{h=h+0x6D2B79F5|0;let x=Math.imul(h^h>>>15,1|h);x^=x+Math.imul(x^x>>>7,61|x);return((x^x>>>14)>>>0)/4294967296};
+}
+let world,planets=[],focus=null,born=0,secret='';
+function create(name,message){
+ const r=seeded(name.trim().toLowerCase().normalize()),range=(a,b)=>a+r()*(b-a);
+ if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});scene.remove(world)}
+ world=new T.Group();scene.add(world);planets=[];focus=null;$('back').hidden=true;secret=message;
+ $('title').textContent=name;$('note').textContent='';born=performance.now();
+ /* galaxy: spiral arms */
+ const hue=r(),arms=2+(r()*5|0),twist=range(.08,.22),pos=[],col=[],c=new T.Color();
+ for(let i=0;i<40000;i++){
+  const d=Math.pow(r(),1.6)*60,a=(i%arms)*6.283/arms+d*twist+(r()-.5)*(r()*1.4);
+  pos.push(Math.cos(a)*d+range(-1,1),(r()-.5)*r()*(9-d*.12),Math.sin(a)*d+range(-1,1));
+  c.setHSL((hue+d*.006+r()*.06)%1,.8,d<6?.85:range(.45,.75));col.push(c.r,c.g,c.b);
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+ world.add(new T.Points(g,new T.PointsMaterial({size:.22,vertexColors:true,blending:T.AdditiveBlending,depthWrite:false,transparent:true})));
+ world.add(new T.Mesh(new T.SphereGeometry(2,32,24),new T.MeshBasicMaterial({color:new T.Color().setHSL(hue,.9,.85)})));
+ /* planets with striped surfaces, some with rings */
+ const count=4+(r()*5|0);
+ for(let i=0;i<count;i++){
+  const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d'),base=r();
+  for(let y=0;y<128;){const h=2+r()*16;x.fillStyle=`hsl(${(base+r()*.18)*360},${40+r()*45}%,${25+r()*45}%)`;x.fillRect(0,y,256,h+1);y+=h}
+  for(let k=0;k<90;k++){x.fillStyle=`rgba(255,255,255,${r()*.18})`;x.beginPath();x.ellipse(r()*256,r()*128,r()*18,r()*5,0,0,7);x.fill()}
+  const size=range(.8,2),p=new T.Mesh(new T.SphereGeometry(size,48,32),new T.MeshLambertMaterial({map:new T.CanvasTexture(cv)}));
+  if(r()<.4){const ring=new T.Mesh(new T.RingGeometry(size*1.4,size*2.2,64),new T.MeshBasicMaterial({color:new T.Color().setHSL(r(),.6,.7),side:T.DoubleSide,transparent:true,opacity:.6}));ring.rotation.x=1.25+r()*.5;p.add(ring)}
+  p.userData={size,orbit:7+i*range(4.5,6),start:r()*6.283};world.add(p);planets.push(p);
+ }
+ planets[r()*count|0].userData.hidden=true;   /* this one holds the message */
+}
+
+/* ===== Drag to turn, pinch or scroll to zoom, tap a planet to visit ===== */
+let yaw=.5,pitch=.6,zoom=1,moved=0;const touches=new Map(),el=gfx.domElement,ray=new T.Raycaster();
+const spread=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+const clamp=z=>Math.min(2.2,Math.max(.4,z));
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);if(!touches.size)moved=0;touches.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+el.onpointermove=e=>{const o=touches.get(e.pointerId);if(!o)return;const before=touches.size==2?spread():0;
+ touches.set(e.pointerId,{x:e.clientX,y:e.clientY});moved+=Math.abs(e.clientX-o.x)+Math.abs(e.clientY-o.y);
+ if(before){zoom=clamp(zoom*before/spread());moved+=20}
+ else{yaw-=(e.clientX-o.x)*.007;pitch=Math.min(1.4,Math.max(-1.4,pitch+(e.clientY-o.y)*.007))}};
+el.onpointerup=e=>{touches.delete(e.pointerId);if(moved>10||!world)return;
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+ const hit=ray.intersectObjects(planets)[0];
+ if(hit){focus=hit.object;zoom=1;$('back').hidden=false;
+  $('note').textContent=focus.userData.hidden?secret:''}};
+el.onpointercancel=e=>touches.delete(e.pointerId);
+el.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*.001)},{passive:false});
+$('back').onclick=()=>{focus=null;zoom=1;$('back').hidden=true;$('note').textContent=''};
+
+/* ===== Links: the name and message travel inside the address ===== */
+const link=()=>'#'+encodeURIComponent($('name').value)+'/'+encodeURIComponent($('msg').value);
+$('f').onsubmit=e=>{e.preventDefault();if(!$('name').value.trim())return;history.replaceState(null,'',link());create($('name').value,$('msg').value);document.activeElement.blur()};
+$('share').onclick=async()=>{if(!$('name').value.trim())return;history.replaceState(null,'',link());
+ try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied'}catch{$('share').textContent='Copy from address bar'}
+ setTimeout(()=>$('share').textContent='Copy link',2000)};
+function load(){
+ let n='',m='';try{[n='',m='']=location.hash.slice(1).split('/').map(decodeURIComponent)}catch{}
+ $('name').value=n;$('msg').value=m;create(n||'Universe',m);
+}
+addEventListener('hashchange',load);load();
+
+const look=new T.Vector3(),at=new T.Vector3();
+(function frame(now=0){
+ const t=now/1000,grow=Math.min(1,Math.max(0,(now-born)/3000)),ease=1-Math.pow(1-grow,3);
+ world.scale.setScalar(.01+.99*ease);                      /* the big bang */
+ world.children[0].rotation.y=-t*.03-(1-ease)*4;
+ for(const p of planets){const u=p.userData,a=u.start+t*1.2/Math.pow(u.orbit,1.5)*4;
+  p.position.set(Math.cos(a)*u.orbit,0,Math.sin(a)*u.orbit);p.rotation.y=t*.3}
+ if(focus)focus.getWorldPosition(at);else at.set(0,0,0);
+ look.lerp(at,.08);
+ const d=(focus?focus.userData.size*6:65*(cam.aspect<1?1.5:1))*zoom;
+ cam.position.lerp(at.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(d).add(look),.1);
+ cam.lookAt(look);gfx.render(scene,cam);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
