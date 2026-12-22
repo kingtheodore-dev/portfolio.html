@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giant Workshop</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0f1520;font-family:system-ui,sans-serif;color:#fff}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-weight:700;pointer-events:none}
+.card{background:#0b1020cc;border:1px solid #ffffff30;border-radius:14px;padding:8px 14px;display:flex;gap:8px;align-items:center}
+#bar{width:100px;height:10px;background:#fff2;border-radius:9px;overflow:hidden}#bar i{display:block;height:100%;background:#4ff0ff}
+#hint{position:fixed;bottom:16px;left:12px;right:12px;text-align:center;font-weight:600;text-shadow:0 2px 6px #000;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="card"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#ffc53d"/><circle cx="12" cy="12" r="4" fill="#7a5200"/></svg><span id="bolts">0</span></div>
+ <div class="card">Core<div id="bar"><i></i></div></div>
+</div>
+<div id="hint"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),rnd=(a,b)=>a+Math.random()*(b-a),$=id=>document.getElementById(id);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.5,300),gfx=new T.WebGLRenderer({antialias:true});
+gfx.setPixelRatio(Math.min(devicePixelRatio,2));gfx.shadowMap.enabled=true;gfx.shadowMap.type=T.PCFSoftShadowMap;
+document.body.prepend(gfx.domElement);
+const resize=()=>{gfx.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+addEventListener('resize',resize);resize();
+scene.background=new T.Color(0x182236);scene.fog=new T.Fog(0x182236,45,110);
+scene.add(new T.HemisphereLight(0xbcd2ff,0x3a2c20,.8));
+const sun=new T.DirectionalLight(0xffe2bd,1.1);sun.position.set(12,24,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-18,right:18,top:22,bottom:-6});scene.add(sun);
+
+/* ===== Building blocks ===== */
+const mat=(c,m=.6,r=.4,e=0)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e});
+const steel=mat(0x8d9bb0),dark=mat(0x2c3342),red=mat(0xc0392b,.5,.35),yellow=mat(0xf2b416,.3,.5),skin=mat(0xc68a64,0,.9),blue=mat(0x2d5fa8,.1,.8),glow=mat(0x66f6ff,0,.3,0x22ccee),hot=mat(0xffb030,0,.4,0xcc6600),broke=mat(0x3a2420,.5,.8,0x551000);
+function put(parent,geo,m,x,y,z){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+/* box with rounded, bevelled edges */
+function rbox(p,w,h,d,m,x,y,z){
+ const b=Math.min(w,h,d)*.18,s=new T.Shape(),X=w/2-b,Y=h/2-b;
+ s.moveTo(-X,-Y);s.lineTo(X,-Y);s.lineTo(X,Y);s.lineTo(-X,Y);
+ const g=new T.ExtrudeGeometry(s,{depth:d-2*b,bevelThickness:b,bevelSize:b,bevelSegments:3});g.translate(0,0,-(d-2*b)/2);
+ return put(p,g,m,x,y,z)}
+const cyl=(p,r,h,m,x,y,z)=>put(p,new T.CylinderGeometry(r,r,h,24),m,x,y,z);
+const ball=(p,r,m,x,y,z)=>put(p,new T.SphereGeometry(r,20,14),m,x,y,z);
+
+/* ===== Workshop floor and the giant ===== */
+put(scene,new T.BoxGeometry(80,1,50),mat(0x3b4252,.2,.9),0,-.5,0);
+for(let x=-18;x<=18;x+=2)put(scene,new T.BoxGeometry(1,.05,.5),yellow,x,.02,9.5);
+for(const x of[-13,13]){cyl(scene,.4,18,yellow,x,9,-3);for(let y=3;y<16;y+=4)rbox(scene,2,.3,3,dark,x*.9,y,-3)}
+rbox(scene,28,.8,1,yellow,0,17,1);
+for(const s of[-1,1]){
+ rbox(scene,2.4,.8,3.4,dark,s*1.7,.4,.3);rbox(scene,1.7,2.8,1.8,red,s*1.7,2.2,0);
+ ball(scene,.85,dark,s*1.7,3.8,0);cyl(scene,.55,2.4,steel,s*1.7,5,0);rbox(scene,1.5,1.6,1.7,steel,s*1.7,5.2,0);
+ ball(scene,1.15,red,s*3.9,10.9,0)}
+rbox(scene,5,1.4,2.4,dark,0,6.5,0);cyl(scene,1.1,1,steel,0,7.5,0);
+rbox(scene,6,4.2,1.6,red,0,10,-.4);rbox(scene,5,3,.3,dark,0,9.5,.45);
+rbox(scene,2.2,1.9,2,steel,0,13.2,0);rbox(scene,1.8,.4,.3,glow,0,13.35,1.05);rbox(scene,.3,1,.3,yellow,0,14.5,0);
+/* finished left arm, and a right arm still being built */
+cyl(scene,.55,2.6,steel,-4.2,9.3,0);rbox(scene,1.5,2.6,1.6,red,-4.3,7,0);rbox(scene,1.3,1.2,1.4,dark,-4.3,5.2,0);
+cyl(scene,.3,3,steel,4.2,9.2,0);
+const frameMat=new T.MeshBasicMaterial({color:0x7fd8ff,wireframe:true});
+put(scene,new T.BoxGeometry(1.5,2.6,1.6,2,4,2),frameMat,4.3,7,0);
+/* core */
+const core=ball(scene,.75,glow.clone(),0,11.3,1);put(scene,new T.TorusGeometry(.95,.18,12,40),steel,0,11.3,1.1);
+const coreLight=new T.PointLight(0x55eeff,1,14);coreLight.position.set(0,11.3,2.5);scene.add(coreLight);
+/* chest doors that the workers swing open */
+const doors=[-1,1].map(s=>{const h=new T.Group();h.position.set(s*2.6,9,1.85);rbox(h,2.55,2.2,.25,red,-s*1.3,0,0);rbox(h,.2,.9,.15,yellow,-s*2.3,0,.2);scene.add(h);return h});
+
+/* ===== Engines ===== */
+function engine(x){
+ const g=new T.Group();g.position.set(x,9,1);
+ const body=[rbox(g,1.3,1.5,.7,steel,0,0,0)];
+ for(const y of[-.4,0,.4])cyl(g,.18,1.5,dark,0,y,.35).rotation.z=Math.PI/2;
+ const fan=new T.Group();fan.position.z=.62;g.add(fan);for(let i=0;i<4;i++)rbox(fan,.16,.75,.08,yellow,0,0,0).rotation.z=i*Math.PI/4;
+ const lamp=ball(g,.14,glow,.45,.55,.45);
+ g.userData={fan,lamp,body:body[0],x,state:'ok'};scene.add(g);return g}
+const engines=[-1.6,0,1.6].map(engine);
+function setState(e,s){const u=e.userData;u.state=s;u.lamp.material=s=='broken'?hot:glow;u.body.material=s=='broken'?broke:steel}
+
+/* ===== Crane ===== */
+const trolley=rbox(scene,1.6,.7,1.4,dark,0,16.4,1),cable=cyl(scene,.07,1,dark,0,14,1),hook=put(scene,new T.TorusGeometry(.35,.1,8,20),steel,0,12,1);
+const tweens=[];let held=null,idleX=0;
+const move=(o,to,d,done)=>tweens.push({o,from:o.position.clone(),to,d,t:0,done});
+
+/* ===== Workers with helmets and hammers ===== */
+const workers=[[-3.6,7.2,1.6],[3.6,5.8,1.6],[-4,0,4],[3.9,0,3.5],[5.6,8,.8]].map(([x,y,z],i)=>{
+ if(y){rbox(scene,2,.2,1.4,dark,x,y-.1,z);cyl(scene,.08,y,steel,x+(x<0?-.8:.8),y/2,z)}
+ const g=new T.Group();g.position.set(x,y,z);g.rotation.y=x<0?.9:-.9;scene.add(g);
+ for(const s of[-1,1])rbox(g,.22,.6,.24,blue,s*.16,.3,0);
+ rbox(g,.65,.7,.4,i%2?yellow:blue,0,.95,0);ball(g,.24,skin,0,1.55,0);
+ put(g,new T.SphereGeometry(.29,16,8,0,6.29,0,1.6),yellow,0,1.6,0);
+ const arm=new T.Group();arm.position.set(.4,1.2,0);g.add(arm);
+ rbox(arm,.17,.17,.7,skin,0,0,.3);rbox(arm,.1,.7,.1,dark,0,.2,.65);rbox(arm,.45,.24,.24,steel,0,.55,.65);
+ return {g,arm,phase:rnd(0,6),was:0}});
+
+/* ===== Truck full of glowing material ===== */
+const truck=new T.Group();truck.position.set(-30,0,7);scene.add(truck);
+rbox(truck,4.2,.5,2.2,dark,0,.9,0);rbox(truck,1.5,1.7,2.2,yellow,1.5,2,0);rbox(truck,.15,.7,1.7,glow,2.27,2.3,0);
+rbox(truck,2.7,.8,2.3,blue,-.8,1.5,0);
+const load=new T.Group();truck.add(load);
+for(let i=0;i<14;i++)put(load,new T.OctahedronGeometry(rnd(.25,.5)),i%2?glow:hot,rnd(-1.9,.2),rnd(1.9,2.6),rnd(-.8,.8));
+const wheels=[];for(const x of[-1.4,0,1.5])for(const z of[-1.15,1.15]){const w=cyl(truck,.55,.4,dark,x,.55,z);w.rotation.x=Math.PI/2;ball(w,.2,steel,0,z>0?.2:-.2,0);wheels.push(w)}
+let truckState='coming',truckWait=0;
+
+/* ===== Sparks ===== */
+const N=300,sp=new Float32Array(N*3).fill(-99),vel=Array.from({length:N},()=>V(0,0,0));let next=0;
+const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));
+const sparks=new T.Points(sg,new T.PointsMaterial({color:0xffc56b,size:.18,blending:T.AdditiveBlending,depthWrite:false}));sparks.frustumCulled=false;scene.add(sparks);
+function burst(p,n){for(let i=0;i<n;i++){next=(next+1)%N;sp.set([p.x,p.y,p.z],next*3);vel[next].set(rnd(-4,4),rnd(1,6),rnd(-1,4))}}
+
+/* ===== Game rules ===== */
+let bolts=0,power=30,doorOpen=0,breakIn=3;
+function tap(obj){
+ if(obj==truck&&truckState=='waiting'){bolts+=100;burst(truck.position.clone().add(V(-1,2.5,0)),60);load.visible=false;truckState='leaving';return}
+ if(obj==core){if(bolts>=20&&power<100){bolts-=20;power=Math.min(100,power+25);burst(core.position,40)}return}
+ const u=obj.userData;
+ if(tweens.length||held&&held!=obj||doorOpen<.9)return;
+ if(u.state=='broken'){held=obj;setState(obj,'broken');move(obj,V(u.x,12.8,3.5),1.2,()=>move(obj,V(9,12,3.5),1,()=>{
+   setState(obj,'new');move(obj,V(u.x,12.8,3.5),1.2)}))}
+ else if(u.state=='new'&&bolts>=40){bolts-=40;move(obj,V(u.x,9,3),1,()=>move(obj,V(u.x,9,1),.5,()=>{setState(obj,'ok');held=null;burst(obj.position,80)}))}
+}
+const ray=new T.Raycaster();
+gfx.domElement.addEventListener('pointerdown',e=>{
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+ const targets=[...engines,truck,core],hit=ray.intersectObjects(targets,true)[0];
+ if(!hit)return;let o=hit.object;while(!targets.includes(o))o=o.parent;tap(o);
+});
+function hint(){
+ const n=engines.find(e=>e.userData.state=='new'),b=engines.some(e=>e.userData.state=='broken');
+ if(truckState=='waiting')return'Tap the truck to collect bolts';
+ if(n)return bolts>=40?'Tap the new engine to install it (40)':'Waiting for more bolts';
+ if(b)return'Tap a broken engine';
+ return power<100&&bolts>=20?'Tap the core to power it (20)':'The crew is building';
+}
+let last,shown;
+function frame(ms){
+ const t=ms/1000,dt=Math.min(.05,last?t-last:0);last=t;
+ /* engines break again and again, so the work never ends */
+ const trouble=engines.some(e=>e.userData.state!='ok');
+ if(!trouble&&!held&&(breakIn-=dt)<0){const k=1+(Math.random()*3|0);[...engines].sort(()=>Math.random()-.5).slice(0,k).forEach(e=>setState(e,'broken'));breakIn=rnd(8,14)}
+ doorOpen+=((trouble?1:0)-doorOpen)*Math.min(1,dt*2);
+ doors[0].rotation.y=-doorOpen*2.1;doors[1].rotation.y=doorOpen*2.1;
+ power=Math.max(0,power-dt*.8);core.material.emissiveIntensity=.2+power/70;coreLight.intensity=power/45;core.scale.setScalar(1+Math.sin(t*4)*.05*power/100);
+ for(const e of engines){const u=e.userData;if(u.state=='ok')u.fan.rotation.z+=dt*(3+power/10);else if(u.state=='broken'&&Math.random()<dt*3)burst(e.position.clone().add(V(0,.3,.8)),4)}
+ /* truck: arrive, wait, leave, come back after 10 to 30 seconds */
+ const before=truck.position.x;
+ if(truckState=='coming'){truck.position.x=Math.min(0,truck.position.x+dt*12);if(truck.position.x>=0)truckState='waiting'}
+ else if(truckState=='leaving'){truck.position.x+=dt*12;if(truck.position.x>30){truckState='away';truckWait=rnd(10,30)}}
+ else if(truckState=='away'&&(truckWait-=dt)<0){truck.position.x=-30;load.visible=true;truckState='coming'}
+ wheels.forEach(w=>w.rotation.y-=(truck.position.x-before)*1.8);
+ /* crane movement */
+ const a=tweens[0];
+ if(a){a.t+=dt/a.d;const k=Math.min(1,a.t);a.o.position.lerpVectors(a.from,a.to,k*k*(3-2*k));if(k==1){tweens.shift();a.done&&a.done()}}
+ idleX=Math.sin(t*.4)*6;
+ const hx=held?held.position.x:idleX,hy=held?held.position.y+1:13.5+Math.sin(t)*.8,hz=held?held.position.z:1;
+ trolley.position.x=hx;hook.position.set(hx,hy,hz);cable.position.set(hx,(16+hy)/2,(1+hz)/2);
+ cable.scale.y=V(0,16-hy,1-hz).length();cable.rotation.x=Math.atan2(1-hz,16-hy);
+ for(const w of workers){const s=Math.sin(t*6+w.phase);w.arm.rotation.x=-.5-s*.8;
+  if(s<-.9&&w.was>=-.9)burst(w.g.localToWorld(V(.4,1,.9)),8);w.was=s}
+ for(let i=0;i<N;i++)if(sp[i*3+1]>-50){vel[i].y-=12*dt;sp[i*3]+=vel[i].x*dt;sp[i*3+1]+=vel[i].y*dt;sp[i*3+2]+=vel[i].z*dt;if(sp[i*3+1]<0)sp[i*3+1]=-99}
+ sg.attributes.position.needsUpdate=true;
+ /* camera: fits the robot on phones and sways gently */
+ const d=Math.max(30,13/(.828*cam.aspect));
+ cam.position.set(Math.sin(t*.15)*d*.08,10,d);cam.lookAt(0,7.5,0);
+ const text=bolts+'|'+hint();if(text!=shown){shown=text;$('bolts').textContent=bolts;$('hint').textContent=hint()}
+ $('bar').firstChild.style.width=power+'%';
+ gfx.render(scene,cam);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
