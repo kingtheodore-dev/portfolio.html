@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Portrait</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      color: #00ff66;
+      overflow: hidden;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Infinite falling 0s and 1s background */
+    #rainCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.35;
+    }
+
+    /* Foreground container for the pure code portrait */
+    #portrait-wrapper {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #ascii {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 8px;
+      line-height: 7px;
+      letter-spacing: 0.5px;
+      white-space: pre;
+      color: #e6fff0;
+      text-shadow: 0 0 6px rgba(0, 255, 102, 0.35);
+      user-select: none;
+    }
+
+    /* Optional subtle control to test another photo locally */
+    #upload-hint {
+      position: fixed;
+      bottom: 12px;
+      right: 16px;
+      z-index: 3;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+    }
+
+    #upload-hint:hover {
+      color: #00ff66;
+    }
+
+    #fileInput {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background falling binary rain -->
+  <canvas id="rainCanvas"></canvas>
+
+  <!-- Pure text portrait output -->
+  <div id="portrait-wrapper">
+    <pre id="ascii"></pre>
+  </div>
+
+  <!-- Optional click-to-preview any local image as code -->
+  <label id="upload-hint" for="fileInput">[load local image]</label>
+  <input type="file" id="fileInput" accept="image/*" />
+
+  <script>
+    /* ================================
+       1. INFINITE FALLING 0 & 1 RAIN
+       ================================ */
+    const canvas = document.getElementById('rainCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let fontSize = 14;
+    let columns = 0;
+    let drops = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = Array.from({ length: columns }, () => Math.random() * -100);
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawRain() {
+      // Translucent black trail for smooth fading
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.font = `${fontSize}px 'Courier New', monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        const bit = Math.random() > 0.5 ? '1' : '0';
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+
+        // Slightly brighter leading character
+        ctx.fillStyle = Math.random() > 0.92 ? '#aaffcc' : '#00b347';
+        ctx.fillText(bit, x, y);
+
+        if (y > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(drawRain, 50);
+
+    /* ============================================
+       2. CONVERT IMAGE TO PURE 0/1 & ASCII TEXT
+          (The image itself is NEVER displayed)
+       ============================================ */
+    const asciiEl = document.getElementById('ascii');
+
+    // Light -> mid-tone -> dark on a BLACK background:
+    // Dense bright characters represent light areas,
+    // smaller/sparse characters represent mid-tones,
+    // empty space/dots represent deep shadows.
+    const CHAR_RAMP = ' .`:-_,~^;!+=*01#%@';
+
+    function renderImageToCode(img, widthCols = 95) {
+      const offscreen = document.createElement('canvas');
+      const octx = offscreen.getContext('2d');
+
+      const aspectRatio = img.height / img.width;
+      const heightRows = Math.floor(widthCols * aspectRatio * 0.95);
+
+      offscreen.width = widthCols;
+      offscreen.height = heightRows;
+
+      // Draw silently offscreen just to read brightness values
+      octx.drawImage(img, 0, 0, widthCols, heightRows);
+      const { data } = octx.getImageData(0, 0, widthCols, heightRows);
+
+      let output = '';
+
+      for (let y = 0; y < heightRows; y++) {
+        for (let x = 0; x < widthCols; x++) {
+          const idx = (y * widthCols + x) * 4;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+
+          // Perceived luminance (0 = dark, 255 = bright)
+          const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
+          const charIndex = Math.floor((brightness / 255) * (CHAR_RAMP.length - 1));
+          let ch = CHAR_RAMP[charIndex];
+
+          // Sprinkle subtle 0s and 1s inside mid-tones for the binary texture
+          if (brightness > 65 && brightness < 170 && Math.random() > 0.72) {
+            ch = Math.random() > 0.5 ? '1' : '0';
+          }
+
+          output += ch;
+        }
+        output += '\n';
+      }
+
+      asciiEl.textContent = output;
+    }
+
+    // Fallback demo silhouette if jungkook.jpg isn't uploaded yet
+    function renderFallbackSilhouette() {
+      const w = 72;
+      const h = 42;
+      let text = '';
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const nx = (x - w / 2) / (w / 2);
+          const ny = (y - h / 2.2) / (h / 2.2);
+          const headDist = (nx * nx) / 0.22 + (ny * ny) / 0.36;
+          const shoulderDist = (nx * nx) / 0.95 + ((ny - 0.95) * (ny - 0.95)) / 0.32;
+
+          if (headDist < 1) {
+            const shade = 1 - headDist;
+            text += shade > 0.65 ? (Math.random() > 0.5 ? '1' : '0')
+                  : shade > 0.35 ? ':'
+                  : '.';
+          } else if (shoulderDist < 1 && ny > 0.35) {
+            text += Math.random() > 0.6 ? '0' : '1';
+          } else {
+            text += ' ';
+          }
+        }
+        text += '\n';
+      }
+      asciiEl.textContent = text;
+    }
+
+    // Automatically try loading "jungkook.jpg" from the same GitHub folder
+    const portraitImg = new Image();
+    portraitImg.crossOrigin = 'anonymous';
+    portraitImg.onload = () => renderImageToCode(portraitImg, 100);
+    portraitImg.onerror = () => renderFallbackSilhouette();
+    portraitImg.src = 'jungkook.jpg';
+
+    // Allow clicking "[load local image]" to test any photo in the browser
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => renderImageToCode(img, 100);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
