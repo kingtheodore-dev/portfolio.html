@@ -6,7 +6,7 @@
   <title>PCS — Persona Customized Site</title>
   <style>
     :root {
-      --bg: #0b0d12;
+      --bg: #07090d;
       --surface: #131722;
       --surface-2: #1b2030;
       --border: #283044;
@@ -39,21 +39,26 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 480px;
+      overflow-x: hidden;
     }
 
     /* TOP NAV */
     .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 4px 16px;
-      gap: 8px;
+      padding: 12px 16px;
+      background: linear-gradient(to bottom, rgba(7, 9, 13, 0.85), transparent);
+      backdrop-filter: blur(4px);
+    }
+
+    [data-theme="light"] .topbar {
+      background: linear-gradient(to bottom, rgba(244, 246, 250, 0.88), transparent);
     }
 
     .brand {
@@ -69,7 +74,7 @@
     }
 
     .nav-btn {
-      background: var(--surface);
+      background: rgba(19, 23, 34, 0.78);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 7px 11px;
@@ -77,12 +82,59 @@
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    [data-theme="light"] .nav-btn {
+      background: rgba(255, 255, 255, 0.82);
     }
 
     .nav-btn.active {
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
+    }
+
+    /* MAIN WRAPPER */
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 64px 14px 28px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* FULL-WIDTH BOXLESS ASCII BACKGROUND STAGE (TikTok width, slightly shorter height) */
+    .ascii-bg-stage {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 62vh;
+      max-height: 540px;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #07090d;
+      -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    }
+
+    .ascii-bg-stage.revealed {
+      opacity: 1;
+    }
+
+    #asciiCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     /* CARDS */
@@ -174,50 +226,25 @@
     .msg.err { color: var(--danger); }
     .msg.ok { color: var(--ok); }
 
-    /* ASCII PORTRAIT STAGE */
-    .ascii-stage {
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transform: translateY(-10px);
-      transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.8s ease,
-                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-                  margin 0.9s ease;
-      margin-bottom: 0;
+    /* PROFILE CARD SLIDE-DOWN OVER ASCII BACKGROUND */
+    .profile-wrap {
+      transition: margin-top 1s cubic-bezier(0.22, 1, 0.36, 1);
+      margin-top: 0;
     }
 
-    .ascii-stage.revealed {
-      max-height: 360px;
-      opacity: 1;
-      transform: translateY(0);
-      margin-bottom: 14px;
+    .profile-wrap.shifted {
+      margin-top: 52vh;
     }
 
-    .ascii-box {
-      background: #07090d;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 8px;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .ascii-pre {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 7.2px;
-      line-height: 0.94;
-      letter-spacing: 0.04em;
-      white-space: pre;
-      color: #d8e0ef;
-      user-select: none;
-    }
-
-    /* PROFILE CARD */
     .profile-card {
       padding: 0;
       overflow: hidden;
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      background: rgba(19, 23, 34, 0.94);
+      backdrop-filter: blur(10px);
+    }
+
+    [data-theme="light"] .profile-card {
+      background: rgba(255, 255, 255, 0.95);
     }
 
     .cover {
@@ -400,55 +427,61 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.74rem;
-      padding: 8px 0 18px;
+      padding: 16px 0 24px;
+      line-height: 1.5;
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: underline;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand" onclick="goHome()">PCS</div>
-      <div class="nav-btns">
-        <button class="nav-btn" id="navHome" onclick="goHome()">Home</button>
-        <button class="nav-btn" id="navSearch" onclick="showView('search')">Search</button>
-        <button class="nav-btn" id="navSettings" onclick="showView('settings')">Settings</button>
-      </div>
-    </header>
+  <header class="topbar">
+    <div class="brand" onclick="goHome()">PCS</div>
+    <div class="nav-btns">
+      <button class="nav-btn" id="navHome" onclick="goHome()">Home</button>
+      <button class="nav-btn" id="navSearch" onclick="showView('search')">Search</button>
+      <button class="nav-btn" id="navSettings" onclick="showView('settings')">Settings</button>
+    </div>
+  </header>
 
+  <!-- FULL-WIDTH BOXLESS ASCII BACKGROUND -->
+  <div id="asciiBgStage" class="ascii-bg-stage" aria-hidden="true">
+    <canvas id="asciiCanvas"></canvas>
+  </div>
+
+  <div class="app">
     <!-- PUBLIC PROFILE VIEW -->
     <section id="view-profile">
-      <!-- ASCII portrait emerges here after 3 seconds -->
-      <div id="asciiStage" class="ascii-stage">
-        <div class="ascii-box">
-          <pre id="pubAscii" class="ascii-pre" aria-label="ASCII Portrait"></pre>
-        </div>
-      </div>
-
-      <div class="card profile-card">
-        <img id="pubCover" class="cover" alt="Cover photo" />
-        <div class="profile-body">
-          <div class="avatar-row">
-            <img id="pubAvatar" class="avatar" alt="Avatar" />
-            <span id="pubHandle" class="handle-pill">@user</span>
-          </div>
-          <div id="pubName" class="display-name">Display Name</div>
-          <div id="pubBio" class="bio"></div>
-
-          <div class="stats-grid">
-            <div class="stat-box">
-              <div id="pubVisits" class="stat-num">0</div>
-              <div class="stat-label">VISITS</div>
+      <div id="profileWrap" class="profile-wrap">
+        <div class="card profile-card">
+          <img id="pubCover" class="cover" alt="Cover photo" />
+          <div class="profile-body">
+            <div class="avatar-row">
+              <img id="pubAvatar" class="avatar" alt="Avatar" />
+              <span id="pubHandle" class="handle-pill">@user</span>
             </div>
-            <button type="button" class="copy-stat-btn" id="copyBtn" onclick="copyShareLink()">
-              Copy Share Link
-            </button>
+            <div id="pubName" class="display-name">Display Name</div>
+            <div id="pubBio" class="bio"></div>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div id="pubVisits" class="stat-num">0</div>
+                <div class="stat-label">VISITS</div>
+              </div>
+              <button type="button" class="copy-stat-btn" id="copyBtn" onclick="copyShareLink()">
+                Copy Share Link
+              </button>
+            </div>
+
+            <!-- Custom Links directly below -->
+            <div id="pubLinks" class="links-grid"></div>
+
+            <!-- Music Embed -->
+            <div id="pubMusic" class="music-box hidden"></div>
           </div>
-
-          <!-- Custom Links directly below -->
-          <div id="pubLinks" class="links-grid"></div>
-
-          <!-- Music Embed -->
-          <div id="pubMusic" class="music-box hidden"></div>
         </div>
       </div>
     </section>
@@ -463,10 +496,10 @@
       <div id="searchMsg" class="msg"></div>
     </section>
 
-    <!-- SETTINGS VIEW (Login / Create / Backup / Theme) -->
+    <!-- SETTINGS VIEW -->
     <section id="view-settings" class="card hidden">
       <h2>Settings</h2>
-      <p class="sub">Sign in with your username and password to edit your page, or claim a new space.</p>
+      <p class="sub">Sign in with your username and password to edit your page.</p>
 
       <label for="loginUser">Username</label>
       <input type="text" id="loginUser" placeholder="Your username" />
@@ -477,36 +510,30 @@
 
       <div class="divider"></div>
 
+      <button class="btn" onclick="showView('create')">Create New Space</button>
+      <button class="btn" onclick="toggleTheme()">Toggle Light / Dark</button>
+      <button class="btn" onclick="saveAllDataNow()">Save Data</button>
+      <div id="saveMsg" class="msg"></div>
+    </section>
+
+    <!-- CREATE NEW SPACE VIEW (Separate from Settings) -->
+    <section id="view-create" class="card hidden">
       <h2>Create New Space</h2>
+      <p class="sub">Claim a username and set a password for your new Persona Customized Site.</p>
+
       <label for="newUser">New Username (3–20 letters, numbers, _)</label>
       <input type="text" id="newUser" placeholder="choose_a_name" />
       <label for="newPass">Set Password</label>
       <input type="password" id="newPass" placeholder="At least 4 characters" />
-      <button class="btn" onclick="createProfile()">Claim Username</button>
+      <button class="btn primary" onclick="createProfile()">Claim Username</button>
+      <button class="btn" onclick="showView('settings')">Back to Settings</button>
       <div id="createMsg" class="msg"></div>
-
-      <div class="divider"></div>
-
-      <div class="row">
-        <button class="btn" onclick="toggleTheme()">Toggle Light / Dark</button>
-      </div>
-
-      <div class="divider"></div>
-
-      <h2>Data Backup (By Username)</h2>
-      <p class="sub">Save all profiles before updating the site, or restore them anytime.</p>
-      <div class="row">
-        <button class="btn" onclick="exportAllData()">Export JSON</button>
-        <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
-      </div>
-      <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importAllData(event)" />
-      <div id="backupMsg" class="msg"></div>
     </section>
 
     <!-- EDITOR VIEW -->
     <section id="view-edit" class="card hidden">
       <h2>Edit @<span id="editHandle"></span></h2>
-      <p class="sub">Customize your profile, images, music, and link buttons.</p>
+      <p class="sub">Customize your profile, images, ASCII portrait, music, and link buttons.</p>
 
       <label for="editName">Display Name</label>
       <input type="text" id="editName" placeholder="Your Name" />
@@ -514,11 +541,14 @@
       <label for="editBio">Bio</label>
       <textarea id="editBio" placeholder="Write something about yourself..."></textarea>
 
-      <label for="editAvatarFile">Avatar Image (also powers your ASCII portrait)</label>
+      <label for="editAvatarFile">Profile Picture (Avatar)</label>
       <input type="file" id="editAvatarFile" accept="image/*" onchange="handleImageUpload(event, 'avatar')" />
 
       <label for="editCoverFile">Cover Image</label>
       <input type="file" id="editCoverFile" accept="image/*" onchange="handleImageUpload(event, 'cover')" />
+
+      <label for="editAsciiFile">ASCII Portrait Image (Separate from Avatar)</label>
+      <input type="file" id="editAsciiFile" accept="image/*" onchange="handleImageUpload(event, 'asciiImage')" />
 
       <label for="editMusic">Music URL (Spotify link or direct .mp3 URL)</label>
       <input type="url" id="editMusic" placeholder="https://open.spotify.com/track/..." />
@@ -550,9 +580,11 @@
       <button class="btn danger" onclick="deleteCurrentSpace()">Delete This Space</button>
     </section>
 
-    <footer>PCS · Persona Customized Site</footer>
+    <footer>
+      PCS · Persona Customized Site<br />
+      <span style="opacity: 0.75;">Privacy Policy · Terms · Credentials</span>
+    </footer>
   </div>
-
   <script>
     // ==========================================
     // STORAGE & MIGRATION (Preserves Usernames)
@@ -578,8 +610,9 @@
     let draftLinks = [];
     let draftAvatar = "";
     let draftCover = "";
+    let draftAsciiImage = "";
     let revealTimeout = null;
-    let asciiAnimTimer = null;
+    let asciiRafId = null;
 
     function loadUsers() {
       let raw = localStorage.getItem(STORAGE_KEY);
@@ -602,6 +635,15 @@
 
     function saveUsers(users) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    }
+
+    function saveAllDataNow() {
+      try {
+        saveUsers(loadUsers());
+        setMsg("saveMsg", "Data saved.", "ok");
+      } catch {
+        setMsg("saveMsg", "Could not save data.", "err");
+      }
     }
 
     function normalizeUser(u) {
@@ -628,6 +670,24 @@
       return (h >>> 0).toString(16);
     }
 
+    function verifyPassword(profile, password) {
+      if (!profile) return false;
+      const hashed = hashSimple(password);
+      if (profile.passHash === hashed) return true;
+      // Compatibility fallback if an older record stored plain/trimmed text
+      if (typeof profile.password === "string" && profile.password === password) {
+        profile.passHash = hashed;
+        delete profile.password;
+        const users = loadUsers();
+        if (activeViewUser || editingUser) {
+          const key = Object.keys(users).find(k => users[k] === profile);
+          if (key) saveUsers(users);
+        }
+        return true;
+      }
+      return false;
+    }
+
     function setMsg(id, text, type = "") {
       const el = document.getElementById(id);
       if (!el) return;
@@ -648,12 +708,18 @@
     }
 
     function showView(name) {
-      ["profile", "search", "settings", "edit"].forEach(v => {
+      ["profile", "search", "settings", "create", "edit"].forEach(v => {
         document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
       });
       document.getElementById("navHome").classList.toggle("active", name === "profile");
       document.getElementById("navSearch").classList.toggle("active", name === "search");
-      document.getElementById("navSettings").classList.toggle("active", name === "settings" || name === "edit");
+      document.getElementById("navSettings").classList.toggle(
+        "active",
+        name === "settings" || name === "create" || name === "edit"
+      );
+      if (name !== "profile") {
+        clearAsciiEffect(true);
+      }
     }
 
     function goHome() {
@@ -670,87 +736,147 @@
     }
 
     // ==========================================
-    // ASCII PORTRAIT (3s delay + materialize)
+    // FULL-WIDTH ASCII CASCADE + PORTRAIT ENGINE
     // ==========================================
-    const ASCII_RAMP = " .:-=+*#%@";
-    const SCRAMBLE_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#%@*+";
+    const ASCII_RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+    const MATRIX_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコ@#$%&*+";
 
-    function clearAsciiTimers() {
-      if (revealTimeout) { clearTimeout(revealTimeout); revealTimeout = null; }
-      if (asciiAnimTimer) { clearInterval(asciiAnimTimer); asciiAnimTimer = null; }
+    function clearAsciiEffect(hideStage = false) {
+      if (revealTimeout) {
+        clearTimeout(revealTimeout);
+        revealTimeout = null;
+      }
+      if (asciiRafId) {
+        cancelAnimationFrame(asciiRafId);
+        asciiRafId = null;
+      }
+      if (hideStage) {
+        document.getElementById("asciiBgStage").classList.remove("revealed");
+        document.getElementById("profileWrap").classList.remove("shifted");
+      }
     }
 
-    function buildTargetAscii(img, cols = 54, rows = 26) {
-      const canvas = document.createElement("canvas");
-      canvas.width = cols;
-      canvas.height = rows;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, cols, rows);
+    function buildPortraitGrid(img, cols, rows) {
+      const off = document.createElement("canvas");
+      off.width = cols;
+      off.height = rows;
+      const ctx = off.getContext("2d");
+
+      // Cover-fit crop so portrait fills the TikTok-width stage cleanly
+      const targetRatio = cols / rows;
+      const imgRatio = img.width / img.height;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > targetRatio) {
+        sw = img.height * targetRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / targetRatio;
+        sy = (img.height - sh) / 2;
+      }
+
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
       const { data } = ctx.getImageData(0, 0, cols, rows);
 
-      const lines = [];
+      const cells = [];
       for (let y = 0; y < rows; y++) {
-        let row = "";
         for (let x = 0; x < cols; x++) {
           const i = (y * cols + x) * 4;
-          const a = data[i + 3] / 255;
-          const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-          const idx = Math.min(ASCII_RAMP.length - 1, Math.floor(lum * a * ASCII_RAMP.length));
-          row += ASCII_RAMP[idx];
+          const alpha = data[i + 3] / 255;
+          // Slight contrast lift for sharper character definition
+          let lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+          lum = Math.max(0, Math.min(1, (lum - 0.5) * 1.25 + 0.5)) * alpha;
+          const idx = Math.min(ASCII_RAMP.length - 1, Math.floor(lum * ASCII_RAMP.length));
+          cells.push({
+            ch: ASCII_RAMP[idx],
+            lum
+          });
         }
-        lines.push(row);
       }
-      return lines;
+      return cells;
     }
 
-    function scheduleAsciiReveal(dataUrl) {
-      clearAsciiTimers();
-      const stage = document.getElementById("asciiStage");
-      const pre = document.getElementById("pubAscii");
-      stage.classList.remove("revealed");
-      pre.textContent = "";
-
-      if (!dataUrl) return;
+    function scheduleAsciiReveal(sourceDataUrl) {
+      clearAsciiEffect(true);
+      if (!sourceDataUrl) return;
 
       revealTimeout = setTimeout(() => {
         const img = new Image();
         img.onload = () => {
-          const targetLines = buildTargetAscii(img);
-          const totalFrames = 18;
-          let frame = 0;
+          const stage = document.getElementById("asciiBgStage");
+          const wrap = document.getElementById("profileWrap");
+          const canvas = document.getElementById("asciiCanvas");
+          const ctx = canvas.getContext("2d");
+
+          const rect = stage.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+          canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+          // Higher character density ("zoomed out" feel)
+          const cellW = 6.5 * dpr;
+          const cellH = 8.5 * dpr;
+          const cols = Math.max(40, Math.floor(canvas.width / cellW));
+          const rows = Math.max(24, Math.floor(canvas.height / cellH));
+          const cells = buildPortraitGrid(img, cols, rows);
+
+          const drops = Array.from({ length: cols }, () => Math.random() * -rows);
+          const startTime = performance.now();
+          const settleDuration = 3400;
 
           stage.classList.add("revealed");
+          wrap.classList.add("shifted");
 
-          asciiAnimTimer = setInterval(() => {
-            frame++;
-            const progress = frame / totalFrames;
-            let out = "";
-            for (let y = 0; y < targetLines.length; y++) {
-              const line = targetLines[y];
-              for (let x = 0; x < line.length; x++) {
-                const ch = line[x];
-                if (ch === " ") {
-                  out += " ";
-                } else if (Math.random() < progress * 1.15) {
-                  out += ch;
+          function render(now) {
+            const elapsed = now - startTime;
+            const settleProgress = Math.min(1, elapsed / settleDuration);
+
+            ctx.fillStyle = "#07090d";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = `${Math.floor(cellH * 0.92)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.textBaseline = "top";
+
+            for (let x = 0; x < cols; x++) {
+              drops[x] += 0.55 + (x % 3) * 0.15;
+              if (drops[x] > rows + 8) drops[x] = Math.random() * -12;
+
+              const colLockThreshold = (x / cols) * 0.35 + settleProgress * 1.15;
+
+              for (let y = 0; y < rows; y++) {
+                const cell = cells[y * cols + x];
+                const px = x * cellW;
+                const py = y * cellH;
+                const distFromDrop = drops[x] - y;
+
+                if (settleProgress >= 1 || (distFromDrop < 0 && colLockThreshold > 0.72)) {
+                  const shade = Math.floor(70 + cell.lum * 185);
+                  ctx.fillStyle = `rgb(${shade}, ${Math.min(255, shade + 12)}, ${Math.min(255, shade + 24)})`;
+                  ctx.fillText(cell.ch, px, py);
+                } else if (distFromDrop >= 0 && distFromDrop < 2) {
+                  ctx.fillStyle = "#e5f4ff";
+                  const glyph = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
+                  ctx.fillText(glyph, px, py);
+                } else if (distFromDrop >= 2 && distFromDrop < 12) {
+                  const fade = 1 - distFromDrop / 12;
+                  ctx.fillStyle = `rgba(92, 168, 138, ${fade.toFixed(2)})`;
+                  const glyph = Math.random() < settleProgress ? cell.ch : MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
+                  ctx.fillText(glyph, px, py);
                 } else {
-                  out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+                  const shade = Math.floor(45 + cell.lum * 150);
+                  ctx.fillStyle = `rgba(${shade}, ${shade + 8}, ${shade + 18}, ${(0.25 + settleProgress * 0.75).toFixed(2)})`;
+                  ctx.fillText(cell.ch, px, py);
                 }
               }
-              out += "\n";
             }
-            pre.textContent = out;
 
-            // Lock cleanly into the static ASCII portrait once revealed
-            if (frame >= totalFrames) {
-              pre.textContent = targetLines.join("\n");
-              clearInterval(asciiAnimTimer);
-              asciiAnimTimer = null;
+            if (settleProgress < 1.25) {
+              asciiRafId = requestAnimationFrame(render);
             }
-          }, 70);
+          }
+
+          asciiRafId = requestAnimationFrame(render);
         };
-        img.src = dataUrl;
-      }, 3000);
+        img.src = sourceDataUrl;
+      }, 1200);
     }
 
     // ==========================================
@@ -821,7 +947,8 @@
       }
 
       showView("profile");
-      scheduleAsciiReveal(profile.avatar || "");
+      const asciiSource = profile.asciiImage || profile.avatar || "";
+      scheduleAsciiReveal(asciiSource);
       return true;
     }
 
@@ -870,6 +997,7 @@
         bio: "",
         avatar: "",
         cover: "",
+        asciiImage: "",
         music: "",
         theme: "dark",
         visits: 0,
@@ -885,7 +1013,7 @@
       const p = document.getElementById("loginPass").value;
       const users = loadUsers();
       if (!users[u]) return setMsg("loginMsg", "Username not found.", "err");
-      if (users[u].passHash !== hashSimple(p)) {
+      if (!verifyPassword(users[u], p)) {
         return setMsg("loginMsg", "Incorrect password.", "err");
       }
       setMsg("loginMsg", "");
@@ -903,6 +1031,7 @@
       editingUser = u;
       draftAvatar = profile.avatar || "";
       draftCover = profile.cover || "";
+      draftAsciiImage = profile.asciiImage || "";
       draftLinks = Array.isArray(profile.links) ? profile.links.map(x => ({ ...x })) : [];
 
       document.getElementById("editHandle").textContent = u;
@@ -912,14 +1041,14 @@
       document.getElementById("editTheme").value = profile.theme || "dark";
       setMsg("editMsg", "");
       renderEditorLinks();
-      clearAsciiTimers();
+      clearAsciiEffect(true);
       showView("edit");
     }
 
     function handleImageUpload(event, target) {
       const file = event.target.files[0];
       if (!file) return;
-      const maxWidth = target === "cover" ? 1000 : 380;
+      const maxWidth = target === "cover" ? 1000 : 480;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
@@ -931,8 +1060,15 @@
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const compressed = canvas.toDataURL("image/jpeg", 0.82);
           if (target === "avatar") draftAvatar = compressed;
-          else draftCover = compressed;
-          setMsg("editMsg", `${target === "avatar" ? "Avatar" : "Cover"} ready — click Save Changes.`, "ok");
+          else if (target === "cover") draftCover = compressed;
+          else if (target === "asciiImage") draftAsciiImage = compressed;
+
+          const labelMap = {
+            avatar: "Profile picture",
+            cover: "Cover image",
+            asciiImage: "ASCII portrait image"
+          };
+          setMsg("editMsg", `${labelMap[target]} ready — click Save Changes.`, "ok");
         };
         img.src = reader.result;
       };
@@ -987,12 +1123,12 @@
       cur.theme = document.getElementById("editTheme").value;
       cur.avatar = draftAvatar;
       cur.cover = draftCover;
+      cur.asciiImage = draftAsciiImage;
       cur.links = draftLinks;
 
       users[editingUser] = cur;
       try {
-        saveUsers(users);
-        setMsg("editMsg", "Saved!", "ok");
+        saveUsers(users);setMsg("editMsg", "Saved!", "ok");
       } catch {
         setMsg("editMsg", "Storage full — try smaller images.", "err");
       }
@@ -1014,37 +1150,6 @@
     }
 
     // ==========================================
-    // BACKUP & RESTORE (Export / Import JSON)
-    // ==========================================
-    function exportAllData() {
-      const data = JSON.stringify(loadUsers(), null, 2);
-      const blob = new Blob([data], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "pcs-profiles-backup.json";
-      a.click();
-      setMsg("backupMsg", "Backup downloaded.", "ok");
-    }
-
-    function importAllData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const incoming = JSON.parse(reader.result);
-          if (typeof incoming !== "object" || incoming === null) throw new Error();
-          const merged = { ...loadUsers(), ...incoming };
-          saveUsers(merged);
-          setMsg("backupMsg", `Restored ${Object.keys(incoming).length} profile(s)!`, "ok");
-        } catch {
-          setMsg("backupMsg", "Invalid backup file.", "err");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // ==========================================
     // INIT
     // ==========================================
     const params = new URLSearchParams(window.location.search);
@@ -1057,3 +1162,4 @@
   </script>
 </body>
 </html>
+        
