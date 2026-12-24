@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Binary Portrait</title>
+  <title>Monochrome Code Portrait</title>
   <style>
     * {
       margin: 0;
@@ -15,61 +15,167 @@
       width: 100%;
       height: 100%;
       background-color: #000000;
-      color: #00ff66;
+      color: #ffffff;
       overflow: hidden;
-      font-family: 'Courier New', Courier, monospace;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Infinite falling 0s and 1s background */
-    #rainCanvas {
+    /* =========================================
+       SCENE 1: PROFILE INTRO (AUTO SWIPES UP)
+       ========================================= */
+    #intro-screen {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      opacity: 0.35;
+      inset: 0;
+      z-index: 20;
+      background-color: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.95s ease;
+      will-change: transform, opacity;
     }
 
-    /* Foreground container for the pure code portrait */
-    #portrait-wrapper {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      height: 100%;
+    #intro-screen.swipe-up {
+      transform: translateY(-105%);
+      opacity: 0.92;
       pointer-events: none;
     }
 
-    #ascii {
+    .cover-photo {
+      width: 100%;
+      height: 36vh;
+      max-height: 280px;
+      background-color: #0e0e0e;
+      background-image: linear-gradient(135deg, #1a1a1a 0%, #050505 100%);
+      overflow: hidden;
+      position: relative;
+      border-bottom: 1px solid #1f1f1f;
+    }
+
+    .cover-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-body {
+      width: 100%;
+      max-width: 560px;
+      padding: 22px 24px 0 24px;
+      opacity: 0;
+      transform: translateY(75px);
+      animation: slideUpMaterialize 1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+    }
+
+    @keyframes slideUpMaterialize {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .profile-pic {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background-color: #161616;
+      border: 2px solid #333333;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666666;
+      font-size: 12px;
       font-family: 'Courier New', Courier, monospace;
-      font-size: 8px;
-      line-height: 7px;
-      letter-spacing: 0.5px;
-      white-space: pre;
-      color: #e6fff0;
-      text-shadow: 0 0 6px rgba(0, 255, 102, 0.35);
-      user-select: none;
     }
 
-    /* Optional subtle control to test another photo locally */
-    #upload-hint {
+    .profile-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .id-name {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+    }
+
+    .bio {
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: #9e9e9e;
+    }
+
+    /* =========================================
+       SCENE 2: MONOCHROME CODE RAIN & PORTRAIT
+       ========================================= */
+    #code-screen {
       position: fixed;
-      bottom: 12px;
-      right: 16px;
-      z-index: 3;
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.45);
-      cursor: pointer;
+      inset: 0;
+      z-index: 1;
+      background-color: #000000;
     }
 
-    #upload-hint:hover {
-      color: #00ff66;
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #rainCanvas {
+      z-index: 1;
+      opacity: 0.45;
+    }
+
+    #portraitCanvas {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Subtle helper controls */
+    .control-btn {
+      position: fixed;
+      bottom: 14px;
+      z-index: 10;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      color: rgba(200, 200, 200, 0.45);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+    }
+
+    .control-btn:hover {
+      color: #ffffff;
+    }
+
+    #replay-btn {
+      left: 16px;
+    }
+
+    #upload-hint {
+      right: 16px;
     }
 
     #fileInput {
@@ -79,164 +185,327 @@
 </head>
 <body>
 
-  <!-- Background falling binary rain -->
-  <canvas id="rainCanvas"></canvas>
+  <!-- SCENE 1: Profile Intro -->
+  <section id="intro-screen">
+    <div class="cover-photo">
+      <img src="cover.jpg" alt="Cover photo" onerror="this.style.display='none'" />
+    </div>
 
-  <!-- Pure text portrait output -->
-  <div id="portrait-wrapper">
-    <pre id="ascii"></pre>
-  </div>
+    <div class="profile-body" id="profileBody">
+      <div class="profile-row">
+        <div class="profile-pic">
+          <img src="profile.jpg" alt="Profile picture" onerror="this.style.display='none'; this.parentElement.textContent='PF'" />
+        </div>
+        <div class="profile-info">
+          <div class="id-name">YOUR ID NAME</div>
+          <p class="bio">Your bio goes here.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <!-- Optional click-to-preview any local image as code -->
-  <label id="upload-hint" for="fileInput">[load local image]</label>
-  <input type="file" id="fileInput" accept="image/*" />
+  <!-- SCENE 2: Infinite Falling Code + Emerging Monochrome Portrait -->
+  <section id="code-screen">
+    <canvas id="rainCanvas"></canvas>
+    <canvas id="portraitCanvas"></canvas>
+
+    <button id="replay-btn" class="control-btn">[replay intro]</button>
+    <label id="upload-hint" class="control-btn" for="fileInput">[load local image]</label>
+    <input type="file" id="fileInput" accept="image/*" />
+  </section>
 
   <script>
-    /* ================================
-       1. INFINITE FALLING 0 & 1 RAIN
-       ================================ */
-    const canvas = document.getElementById('rainCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let fontSize = 14;
-    let columns = 0;
+    /* ========================================
+       1. MONOCHROME RAIN BACKGROUND (0s & 1s)
+       ======================================== */
+    const rainCanvas = document.getElementById('rainCanvas');
+    const rctx = rainCanvas.getContext('2d');
+    const RAIN_CHARS = '0101010189#%@+:*';
+    const rainFontSize = 13;
+    let rainCols = 0;
     let drops = [];
 
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      columns = Math.floor(canvas.width / fontSize);
-      drops = Array.from({ length: columns }, () => Math.random() * -100);
+    function resizeRain() {
+      rainCanvas.width = window.innerWidth;
+      rainCanvas.height = window.innerHeight;
+      rainCols = Math.floor(rainCanvas.width / rainFontSize);
+      drops = Array.from({ length: rainCols }, () => Math.random() * -80);
     }
-
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
 
     function drawRain() {
-      // Translucent black trail for smooth fading
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.font = `${fontSize}px 'Courier New', monospace`;
+      rctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+      rctx.fillRect(0, 0, rainCanvas.width, rainCanvas.height);
+      rctx.font = `${rainFontSize}px 'Courier New', monospace`;
 
       for (let i = 0; i < drops.length; i++) {
-        const bit = Math.random() > 0.5 ? '1' : '0';
-        const x = i * fontSize;
-        const y = drops[i] * fontSize;
+        const ch = RAIN_CHARS[Math.floor(Math.random() * RAIN_CHARS.length)];
+        const x = i * rainFontSize;
+        const y = drops[i] * rainFontSize;
 
-        // Slightly brighter leading character
-        ctx.fillStyle = Math.random() > 0.92 ? '#aaffcc' : '#00b347';
-        ctx.fillText(bit, x, y);
+        // Strictly grayscale shades: white head, light/mid/dark gray trail
+        const shadeRoll = Math.random();
+        if (shadeRoll > 0.94) rctx.fillStyle = '#ffffff';
+        else if (shadeRoll > 0.7) rctx.fillStyle = '#b0b0b0';
+        else if (shadeRoll > 0.35) rctx.fillStyle = '#666666';
+        else rctx.fillStyle = '#2e2e2e';
 
-        if (y > canvas.height && Math.random() > 0.975) {
+        rctx.fillText(ch, x, y);
+
+        if (y > rainCanvas.height && Math.random() > 0.975) {
           drops[i] = 0;
         }
-        drops[i]++;
+        drops[i] += 0.65;
       }
     }
 
-    setInterval(drawRain, 50);
+    resizeRain();
+    setInterval(drawRain, 45);
 
-    /* ============================================
-       2. CONVERT IMAGE TO PURE 0/1 & ASCII TEXT
-          (The image itself is NEVER displayed)
-       ============================================ */
-    const asciiEl = document.getElementById('ascii');
+    /* ========================================
+       2. CINEMATIC EMERGING ASCII/BINARY ENGINE
+          (Pure code — source photo never shown)
+       ======================================== */
+    const pCanvas = document.getElementById('portraitCanvas');
+    const pctx = pCanvas.getContext('2d');
 
-    // Light -> mid-tone -> dark on a BLACK background:
-    // Dense bright characters represent light areas,
-    // smaller/sparse characters represent mid-tones,
-    // empty space/dots represent deep shadows.
-    const CHAR_RAMP = ' .`:-_,~^;!+=*01#%@';
+    // Dense character ramp mixing numbers, symbols, and letters
+    const CHAR_RAMP = ' .`:-_,~^;!+=*<>?0123456789/\\|(){}[]&%#@$';
+    const GRAY_SCALE = ['#111111', '#262626', '#444444', '#666666', '#8a8a8a', '#b3b3b3', '#dadada', '#ffffff'];
 
-    function renderImageToCode(img, widthCols = 95) {
-      const offscreen = document.createElement('canvas');
-      const octx = offscreen.getContext('2d');
+    let particles = [];
+    let animFrame = null;
+    let emergeStart = 0;
+    let isEmerging = false;
+    let currentSourceImg = null;
 
-      const aspectRatio = img.height / img.width;
-      const heightRows = Math.floor(widthCols * aspectRatio * 0.95);
+    function resizePortraitCanvas() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+      if (currentSourceImg) {
+        buildParticlesFromImage(currentSourceImg);
+      } else {
+        buildFallbackParticles();
+      }
+    }
 
-      offscreen.width = widthCols;
-      offscreen.height = heightRows;
+    function pickColor(lum) {
+      const idx = Math.min(GRAY_SCALE.length - 1, Math.floor((lum / 255) * GRAY_SCALE.length));
+      return GRAY_SCALE[idx];
+    }
 
-      // Draw silently offscreen just to read brightness values
-      octx.drawImage(img, 0, 0, widthCols, heightRows);
-      const { data } = octx.getImageData(0, 0, widthCols, heightRows);
+    function pickChar(lum) {
+      // Heavy binary presence in mid-tones & highlights, dense symbols in structure
+      if (lum > 35 && lum < 210 && Math.random() > 0.52) {
+        return Math.random() > 0.5 ? '1' : '0';
+      }
+      const idx = Math.floor((lum / 255) * (CHAR_RAMP.length - 1));
+      return CHAR_RAMP[Math.max(0, Math.min(CHAR_RAMP.length - 1, idx))];
+    }
 
-      let output = '';
+    function buildParticlesFromImage(img) {
+      particles = [];
+      const vw = pCanvas.width;
+      const vh = pCanvas.height;
 
-      for (let y = 0; y < heightRows; y++) {
-        for (let x = 0; x < widthCols; x++) {
-          const idx = (y * widthCols + x) * 4;
-          const r = data[idx];
-          const g = data[idx + 1];
-          const b = data[idx + 2];
+      // Grid resolution adapts smoothly to mobile or desktop
+      const cell = vw < 600 ? 6 : 7;
+      const maxW = Math.min(vw * 0.92, 680);
+      const maxH = Math.min(vh * 0.88, 680);
+      const scale = Math.min(maxW / img.width, maxH / img.height);
 
-          // Perceived luminance (0 = dark, 255 = bright)
-          const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
-          const charIndex = Math.floor((brightness / 255) * (CHAR_RAMP.length - 1));
-          let ch = CHAR_RAMP[charIndex];
+      const drawW = Math.floor((img.width * scale) / cell);
+      const drawH = Math.floor((img.height * scale) / cell);
+      const offsetX = (vw - drawW * cell) / 2;
+      const offsetY = (vh - drawH * cell) / 2;
 
-          // Sprinkle subtle 0s and 1s inside mid-tones for the binary texture
-          if (brightness > 65 && brightness < 170 && Math.random() > 0.72) {
-            ch = Math.random() > 0.5 ? '1' : '0';
-          }
+      const off = document.createElement('canvas');
+      off.width = drawW;
+      off.height = drawH;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0, drawW, drawH);
+      const { data } = octx.getImageData(0, 0, drawW, drawH);
 
-          output += ch;
+      for (let y = 0; y < drawH; y++) {
+        for (let x = 0; x < drawW; x++) {
+          const i = (y * drawW + x) * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+
+          // Skip pure black background noise so the face floats out of the void
+          if (lum < 14 && Math.random() > 0.08) continue;
+
+          const tx = offsetX + x * cell;
+          const ty = offsetY + y * cell;
+
+          // Cinematic start: scattered outward & deeper in space
+          const angle = Math.atan2(ty - vh / 2, tx - vw / 2) + (Math.random() - 0.5) * 0.8;
+          const dist = 120 + Math.random() * 480;
+
+          particles.push({
+            tx,
+            ty,
+            sx: tx + Math.cos(angle) * dist,
+            sy: ty + Math.sin(angle) * dist,
+            lum,
+            ch: pickChar(lum),
+            color: pickColor(lum),
+            size: lum > 190 ? cell + 1 : cell,
+            delay: Math.random() * 0.45,
+            speed: 0.7 + Math.random() * 0.6,
+            flickerRate: Math.random() * 0.03
+          });
         }
-        output += '\n';
       }
-
-      asciiEl.textContent = output;
     }
 
-    // Fallback demo silhouette if jungkook.jpg isn't uploaded yet
-    function renderFallbackSilhouette() {
-      const w = 72;
-      const h = 42;
-      let text = '';
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const nx = (x - w / 2) / (w / 2);
-          const ny = (y - h / 2.2) / (h / 2.2);
-          const headDist = (nx * nx) / 0.22 + (ny * ny) / 0.36;
-          const shoulderDist = (nx * nx) / 0.95 + ((ny - 0.95) * (ny - 0.95)) / 0.32;
+    function buildFallbackParticles() {
+      particles = [];
+      const vw = pCanvas.width;
+      const vh = pCanvas.height;
+      const cell = vw < 600 ? 7 : 8;
+      const cols = Math.floor(Math.min(vw * 0.75, 420) / cell);
+      const rows = Math.floor(Math.min(vh * 0.75, 460) / cell);
+      const ox = (vw - cols * cell) / 2;
+      const oy = (vh - rows * cell) / 2;
 
-          if (headDist < 1) {
-            const shade = 1 - headDist;
-            text += shade > 0.65 ? (Math.random() > 0.5 ? '1' : '0')
-                  : shade > 0.35 ? ':'
-                  : '.';
-          } else if (shoulderDist < 1 && ny > 0.35) {
-            text += Math.random() > 0.6 ? '0' : '1';
-          } else {
-            text += ' ';
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const nx = (x - cols / 2) / (cols / 2);
+          const ny = (y - rows / 2.3) / (rows / 2.3);
+          const head = (nx * nx) / 0.25 + (ny * ny) / 0.36;
+          const shoulders = (nx * nx) / 0.95 + ((ny - 1.0) * (ny - 1.0)) / 0.32;
+          if (head < 1 || (shoulders < 1 && ny > 0.3)) {
+            const lum = head < 1 ? Math.floor((1 - head) * 235) : Math.floor(40 + Math.random() * 80);
+            const tx = ox + x * cell;
+            const ty = oy + y * cell;
+            const angle = Math.atan2(ty - vh / 2, tx - vw / 2);
+            const dist = 150 + Math.random() * 400;
+            particles.push({
+              tx, ty,
+              sx: tx + Math.cos(angle) * dist,
+              sy: ty + Math.sin(angle) * dist,
+              lum,
+              ch: pickChar(lum),
+              color: pickColor(lum),
+              size: cell,
+              delay: Math.random() * 0.4,
+              speed: 0.8 + Math.random() * 0.5,
+              flickerRate: 0.02
+            });
           }
         }
-        text += '\n';
       }
-      asciiEl.textContent = text;
     }
 
-    // Automatically try loading "jungkook.jpg" from the same GitHub folder
-    const portraitImg = new Image();
-    portraitImg.crossOrigin = 'anonymous';
-    portraitImg.onload = () => renderImageToCode(portraitImg, 100);
-    portraitImg.onerror = () => renderFallbackSilhouette();
-    portraitImg.src = 'jungkook.jpg';
+    function easeOutExpo(t) {
+      return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    }
 
-    // Allow clicking "[load local image]" to test any photo in the browser
+    function animatePortrait(timestamp) {
+      pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+      if (!isEmerging) {
+        animFrame = requestAnimationFrame(animatePortrait);
+        return;
+      }
+
+      const elapsed = (timestamp - emergeStart) / 1000;
+      pctx.textAlign = 'center';
+      pctx.textBaseline = 'middle';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const rawT = Math.max(0, Math.min(1, (elapsed - p.delay) / (1.8 / p.speed)));
+        const t = easeOutExpo(rawT);
+
+        const x = p.sx + (p.tx - p.sx) * t;
+        const y = p.sy + (p.ty - p.sy) * t;
+
+        // Subtle live character shimmer even after locking into the face
+        if (Math.random() < p.flickerRate) {
+          p.ch = pickChar(p.lum);
+        }
+
+        const scaleSize = p.size * (1.8 - 0.8 * t);
+        pctx.globalAlpha = Math.min(1, t * 1.15);
+        pctx.fillStyle = p.color;
+        pctx.font = `${scaleSize}px 'Courier New', monospace`;
+        pctx.fillText(p.ch, x, y);
+      }
+
+      pctx.globalAlpha = 1;
+      animFrame = requestAnimationFrame(animatePortrait);
+    }
+
+    function triggerEmergence() {
+      emergeStart = performance.now();
+      isEmerging = true;
+    }
+
+    /* ========================================
+       3. INTRO TIMING & AUTO SWIPE-UP SEQUENCE
+       ======================================== */
+    const introScreen = document.getElementById('intro-screen');
+    const profileBody = document.getElementById('profileBody');
+    const replayBtn = document.getElementById('replay-btn');
+    let swipeTimer = null;
+    let emergeTimer = null;
+
+    function startIntroSequence() {
+      clearTimeout(swipeTimer);
+      clearTimeout(emergeTimer);
+      isEmerging = false;
+      introScreen.classList.remove('swipe-up');
+
+      profileBody.style.animation = 'none';
+      void profileBody.offsetWidth;
+      profileBody.style.animation = 'slideUpMaterialize 1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards';
+
+      // Wait 2 seconds after materializing (1.25s + 2.0s = 3.25s), then swipe up
+      swipeTimer = setTimeout(() => {
+        introScreen.classList.add('swipe-up');
+        emergeTimer = setTimeout(triggerEmergence, 280);
+      }, 3250);
+    }
+
+    replayBtn.addEventListener('click', startIntroSequence);
+
+    window.addEventListener('resize', () => {
+      resizeRain();
+      resizePortraitCanvas();
+    });
+
+    // Load jungkook.jpg silently from the same GitHub folder
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      currentSourceImg = img;
+      resizePortraitCanvas();
+    };
+    img.onerror = () => {
+      currentSourceImg = null;
+      resizePortraitCanvas();
+    };
+    img.src = 'jungkook.jpg';
+
+    // Optional local file tester
     document.getElementById('fileInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => renderImageToCode(img, 100);
-        img.src = ev.target.result;
+        const localImg = new Image();
+        localImg.onload = () => {
+          currentSourceImg = localImg;
+          resizePortraitCanvas();
+          triggerEmergence();
+        };
+        localImg.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
+
+    animFrame = requestAnimationFrame(animatePortrait);
+    startIntroSequence();
   </script>
 </body>
 </html>
