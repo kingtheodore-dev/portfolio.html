@@ -14,10 +14,10 @@
       --muted: #9aa4b8;
       --accent: #e5e9f2;
       --accent-text: #0b0d12;
+      --focus: #7aa2f7;
       --danger: #ff5f6d;
       --ok: #3ddc97;
     }
-
     [data-theme="light"] {
       --bg: #f4f6fa;
       --surface: #ffffff;
@@ -27,10 +27,9 @@
       --muted: #5a6478;
       --accent: #151922;
       --accent-text: #ffffff;
+      --focus: #2b5bd7;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -41,7 +40,16 @@
       align-items: center;
       overflow-x: hidden;
     }
-
+    /* ACCESSIBLE FOCUS STATES */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
     /* TOP NAV */
     .topbar {
       position: fixed;
@@ -53,26 +61,32 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      background: linear-gradient(to bottom, rgba(7, 9, 13, 0.85), transparent);
-      backdrop-filter: blur(4px);
+      background: linear-gradient(to bottom, rgba(7, 9, 13, 0.88), transparent);
+      backdrop-filter: blur(6px);
     }
-
     [data-theme="light"] .topbar {
-      background: linear-gradient(to bottom, rgba(244, 246, 250, 0.88), transparent);
+      background: linear-gradient(to bottom, rgba(244, 246, 250, 0.9), transparent);
     }
-
     .brand {
+      background: transparent;
+      border: none;
+      color: var(--text);
       font-weight: 800;
       font-size: 1.05rem;
       letter-spacing: 0.08em;
       cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: opacity 0.15s ease, transform 0.15s ease;
     }
-
+    .brand:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
     .nav-btns {
       display: flex;
       gap: 6px;
     }
-
     .nav-btn {
       background: rgba(19, 23, 34, 0.78);
       color: var(--text);
@@ -84,59 +98,58 @@
       cursor: pointer;
       backdrop-filter: blur(6px);
     }
-
     [data-theme="light"] .nav-btn {
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.86);
     }
-
     .nav-btn.active {
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
     }
-
     /* MAIN WRAPPER */
     .app {
       width: 100%;
       max-width: 480px;
-      padding: 64px 14px 28px;
+      padding: 60px 14px 28px;
       position: relative;
       z-index: 10;
     }
-
-    /* FULL-WIDTH BOXLESS ASCII BACKGROUND STAGE (TikTok width, slightly shorter height) */
-    .ascii-bg-stage {
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
+    /* SCROLLABLE PROFILE + ASCII WRAPPER */
+    .profile-scroll-stage {
+      position: relative;
       width: 100%;
-      max-width: 480px;
-      height: 62vh;
-      max-height: 540px;
-      z-index: 1;
-      pointer-events: none;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    /* ASCII ART BACKGROUND CANVAS */
+    .ascii-bg-stage {
+      position: relative;
+      width: 100%;
+      height: 0;
       overflow: hidden;
       opacity: 0;
-      transition: opacity 0.8s ease;
+      transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #07090d;
+      pointer-events: none;
       -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
       mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
     }
-
-    .ascii-bg-stage.revealed {
-      opacity: 1;
+    [data-theme="light"] .ascii-bg-stage {
+      background: #e9edf5;
     }
-
+    .ascii-bg-stage.revealed {
+      height: 320px;
+      opacity: 1;
+      margin-bottom: -48px;
+    }
     #asciiCanvas {
       width: 100%;
       height: 100%;
       display: block;
     }
-
     /* CARDS */
     .card {
       background: var(--surface);
@@ -145,21 +158,17 @@
       padding: 18px;
       margin-bottom: 14px;
     }
-
     .hidden { display: none !important; }
-
     h2 {
       font-size: 1.15rem;
       margin-bottom: 6px;
     }
-
     .sub {
       color: var(--muted);
       font-size: 0.85rem;
       margin-bottom: 14px;
       line-height: 1.4;
     }
-
     label {
       display: block;
       font-size: 0.78rem;
@@ -167,7 +176,6 @@
       margin: 10px 0 5px;
       font-weight: 600;
     }
-
     input[type="text"],
     input[type="password"],
     input[type="url"],
@@ -180,11 +188,15 @@
       padding: 10px 12px;
       border-radius: 10px;
       font-size: 0.9rem;
-      outline: none;
     }
-
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    input[type="url"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--focus);
+    }
     textarea { resize: vertical; min-height: 76px; font-family: inherit; }
-
     .btn {
       width: 100%;
       padding: 11px 14px;
@@ -197,27 +209,22 @@
       cursor: pointer;
       margin-top: 10px;
     }
-
     .btn.primary {
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
     }
-
     .btn.danger {
       background: transparent;
       color: var(--danger);
       border-color: var(--danger);
     }
-
     .row {
       display: flex;
       gap: 8px;
       margin-top: 10px;
     }
-
     .row .btn { margin-top: 0; }
-
     .msg {
       margin-top: 10px;
       font-size: 0.82rem;
@@ -225,28 +232,18 @@
     }
     .msg.err { color: var(--danger); }
     .msg.ok { color: var(--ok); }
-
-    /* PROFILE CARD SLIDE-DOWN OVER ASCII BACKGROUND */
-    .profile-wrap {
-      transition: margin-top 1s cubic-bezier(0.22, 1, 0.36, 1);
-      margin-top: 0;
-    }
-
-    .profile-wrap.shifted {
-      margin-top: 52vh;
-    }
-
+    /* PROFILE CARD */
     .profile-card {
+      position: relative;
+      z-index: 2;
       padding: 0;
       overflow: hidden;
       background: rgba(19, 23, 34, 0.94);
       backdrop-filter: blur(10px);
     }
-
     [data-theme="light"] .profile-card {
       background: rgba(255, 255, 255, 0.95);
     }
-
     .cover {
       width: 100%;
       height: 145px;
@@ -254,59 +251,88 @@
       background: var(--surface-2);
       display: block;
     }
-
     .profile-body {
-      padding: 0 18px 18px;
+      padding: 14px 18px 18px;
     }
-
-    .avatar-row {
+    /* HEADER LAYOUT: AVATAR, NAME, AND MUSIC TOGGLE BUTTON */
+    .profile-header-row {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-top: -38px;
-      margin-bottom: 10px;
+      align-items: center;
+      gap: 12px;
+      margin-top: -36px;
+      margin-bottom: 12px;
     }
-
     .avatar {
-      width: 80px;
-      height: 80px;
+      width: 76px;
+      height: 76px;
       border-radius: 50%;
       object-fit: cover;
       border: 4px solid var(--surface);
       background: var(--surface-2);
+      flex-shrink: 0;
     }
-
+    .header-identity {
+      flex: 1;
+      min-width: 0;
+      padding-top: 24px;
+    }
+    .display-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .handle-pill {
+      display: inline-block;
+      margin-top: 4px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.78rem;
-      padding: 5px 10px;
+      font-size: 0.74rem;
+      padding: 3px 9px;
       border-radius: 999px;
       font-weight: 600;
     }
-
-    .display-name {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin-bottom: 4px;
+    .music-toggle-btn {
+      margin-top: 22px;
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
     }
-
+    .music-toggle-btn:hover {
+      border-color: var(--accent);
+      transform: scale(1.04);
+    }
+    .music-toggle-btn.playing {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
     .bio {
       font-size: 0.9rem;
       color: var(--muted);
       white-space: pre-wrap;
-      line-height: 1.45;
+      line-height: 1.48;
       margin-bottom: 14px;
     }
-
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-bottom: 12px;
     }
-
     .stat-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -318,19 +344,16 @@
       justify-content: center;
       align-items: center;
     }
-
     .stat-num {
-      font-size: 1.2rem;
+      font-size: 1.5rem;
       font-weight: 800;
     }
-
     .stat-label {
       font-size: 0.7rem;
       color: var(--muted);
       letter-spacing: 0.06em;
       margin-top: 2px;
     }
-
     .copy-stat-btn {
       width: 100%;
       height: 100%;
@@ -343,11 +366,9 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
-
     .copy-stat-btn:hover {
       border-color: var(--accent);
     }
-
     /* CUSTOM LINK BUTTONS */
     .links-grid {
       display: flex;
@@ -355,7 +376,6 @@
       gap: 8px;
       margin-top: 10px;
     }
-
     .link-chip {
       flex: 1 1 calc(50% - 4px);
       min-width: 120px;
@@ -370,24 +390,20 @@
       font-weight: 650;
       transition: border-color 0.2s ease, transform 0.15s ease;
     }
-
     .link-chip:hover {
       border-color: var(--accent);
       transform: translateY(-1px);
     }
-
     .music-box {
       margin-top: 12px;
       border-radius: 12px;
       overflow: hidden;
     }
-
     .music-box iframe,
     .music-box audio {
       width: 100%;
       display: block;
     }
-
     /* EDITOR LINK BUILDER */
     .link-item {
       display: flex;
@@ -401,13 +417,11 @@
       margin-top: 6px;
       font-size: 0.82rem;
     }
-
     .link-item span {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-
     .mini-del {
       background: transparent;
       color: var(--danger);
@@ -416,56 +430,98 @@
       padding: 3px 8px;
       font-size: 0.72rem;
       cursor: pointer;
+      flex-shrink: 0;
     }
-
     .divider {
       border-top: 1px solid var(--border);
       margin: 16px 0;
     }
-
     footer {
       text-align: center;
       color: var(--muted);
       font-size: 0.74rem;
       padding: 16px 0 24px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
-
-    footer a {
+    .footer-links {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .footer-link-btn {
+      background: transparent;
+      border: none;
       color: var(--muted);
+      font-size: 0.74rem;
       text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .footer-link-btn:hover {
+      color: var(--text);
+    }
+    /* INFO MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand" onclick="goHome()">PCS</div>
-    <div class="nav-btns">
-      <button class="nav-btn" id="navHome" onclick="goHome()">Home</button>
-      <button class="nav-btn" id="navSearch" onclick="showView('search')">Search</button>
-      <button class="nav-btn" id="navSettings" onclick="showView('settings')">Settings</button>
-    </div>
+    <button type="button" class="brand" onclick="goHome()" aria-label="PCS Home">PCS</button>
+    <nav class="nav-btns" aria-label="Primary navigation">
+      <button type="button" class="nav-btn" id="navHome" onclick="goHome()">Home</button>
+      <button type="button" class="nav-btn" id="navSearch" onclick="showView('search')">Search</button>
+      <button type="button" class="nav-btn" id="navSettings" onclick="showView('settings')">Settings</button>
+    </nav>
   </header>
-
-  <!-- FULL-WIDTH BOXLESS ASCII BACKGROUND -->
-  <div id="asciiBgStage" class="ascii-bg-stage" aria-hidden="true">
-    <canvas id="asciiCanvas"></canvas>
-  </div>
-
-  <div class="app">
+  <main class="app">
     <!-- PUBLIC PROFILE VIEW -->
-    <section id="view-profile">
-      <div id="profileWrap" class="profile-wrap">
+    <section id="view-profile" aria-label="Profile view">
+      <div class="profile-scroll-stage">
+        <div id="asciiBgStage" class="ascii-bg-stage" aria-hidden="true">
+          <canvas id="asciiCanvas"></canvas>
+        </div>
         <div class="card profile-card">
           <img id="pubCover" class="cover" alt="Cover photo" />
           <div class="profile-body">
-            <div class="avatar-row">
+            <div class="profile-header-row">
               <img id="pubAvatar" class="avatar" alt="Avatar" />
-              <span id="pubHandle" class="handle-pill">@user</span>
+              <div class="header-identity">
+                <div id="pubName" class="display-name">Persona Space</div>
+                <span id="pubHandle" class="handle-pill">@pcs</span>
+              </div>
+              <button
+                type="button"
+                id="musicToggleBtn"
+                class="music-toggle-btn hidden"
+                title="Toggle music player"
+                aria-label="Toggle music player"
+                aria-expanded="false"
+                aria-controls="pubMusic"
+                onclick="toggleMusic()"
+              >♪</button>
             </div>
-            <div id="pubName" class="display-name">Display Name</div>
             <div id="pubBio" class="bio"></div>
-
             <div class="stats-grid">
               <div class="stat-box">
                 <div id="pubVisits" class="stat-num">0</div>
@@ -475,136 +531,151 @@
                 Copy Share Link
               </button>
             </div>
-
-            <!-- Custom Links directly below -->
             <div id="pubLinks" class="links-grid"></div>
-
-            <!-- Music Embed -->
-            <div id="pubMusic" class="music-box hidden"></div>
+            <div id="pubMusic" class="music-box hidden" role="region" aria-label="Embedded music player"></div>
           </div>
         </div>
       </div>
     </section>
-
     <!-- SEARCH VIEW -->
-    <section id="view-search" class="card hidden">
+    <section id="view-search" class="card hidden" aria-label="Search spaces">
       <h2>Search a Space</h2>
       <p class="sub">Enter any username to visit their Persona Customized Site.</p>
       <label for="searchInput">Username</label>
-      <input type="text" id="searchInput" placeholder="e.g. alex" />
-      <button class="btn primary" onclick="searchProfile()">Visit Profile</button>
-      <div id="searchMsg" class="msg"></div>
+      <input type="text" id="searchInput" placeholder="e.g. alex" autocomplete="off" />
+      <button type="button" class="btn primary" onclick="searchProfile()">Visit Profile</button>
+      <div id="searchMsg" class="msg" role="status" aria-live="polite"></div>
     </section>
-
     <!-- SETTINGS VIEW -->
-    <section id="view-settings" class="card hidden">
+    <section id="view-settings" class="card hidden" aria-label="Settings">
       <h2>Settings</h2>
       <p class="sub">Sign in with your username and password to edit your page.</p>
-
       <label for="loginUser">Username</label>
-      <input type="text" id="loginUser" placeholder="Your username" />
+      <input type="text" id="loginUser" placeholder="Your username" autocomplete="username" />
       <label for="loginPass">Password</label>
-      <input type="password" id="loginPass" placeholder="Your password" />
-      <button class="btn primary" onclick="unlockProfile()">Log In &amp; Edit</button>
-      <div id="loginMsg" class="msg"></div>
-
+      <input type="password" id="loginPass" placeholder="Your password" autocomplete="current-password" />
+      <button type="button" class="btn primary" onclick="unlockProfile()">Log In &amp; Edit</button>
+      <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
       <div class="divider"></div>
-
-      <button class="btn" onclick="showView('create')">Create New Space</button>
-      <button class="btn" onclick="toggleTheme()">Toggle Light / Dark</button>
-      <button class="btn" onclick="saveAllDataNow()">Save Data</button>
-      <div id="saveMsg" class="msg"></div>
+      <button type="button" class="btn" onclick="showView('create')">Create New Space</button>
+      <button type="button" class="btn" onclick="toggleTheme()">Toggle Light / Dark</button>
+      <button type="button" class="btn" onclick="saveAllDataNow()">Save Data</button>
+      <div id="saveMsg" class="msg" role="status" aria-live="polite"></div>
+      <div class="divider"></div>
+      <button type="button" class="btn" onclick="exportAllData()">Export Backup (JSON)</button>
+      <label for="importFile">Restore Backup (JSON)</label>
+      <input type="file" id="importFile" accept="application/json" onchange="importAllData(event)" />
+      <div id="backupMsg" class="msg" role="status" aria-live="polite"></div>
     </section>
-
-    <!-- CREATE NEW SPACE VIEW (Separate from Settings) -->
-    <section id="view-create" class="card hidden">
+    <!-- CREATE NEW SPACE VIEW -->
+    <section id="view-create" class="card hidden" aria-label="Create new space">
       <h2>Create New Space</h2>
       <p class="sub">Claim a username and set a password for your new Persona Customized Site.</p>
-
       <label for="newUser">New Username (3–20 letters, numbers, _)</label>
-      <input type="text" id="newUser" placeholder="choose_a_name" />
+      <input type="text" id="newUser" placeholder="choose_a_name" autocomplete="username" maxlength="20" />
       <label for="newPass">Set Password</label>
-      <input type="password" id="newPass" placeholder="At least 4 characters" />
-      <button class="btn primary" onclick="createProfile()">Claim Username</button>
-      <button class="btn" onclick="showView('settings')">Back to Settings</button>
-      <div id="createMsg" class="msg"></div>
+      <input type="password" id="newPass" placeholder="At least 6 characters" autocomplete="new-password" />
+      <button type="button" class="btn primary" onclick="createProfile()">Claim Username</button>
+      <button type="button" class="btn" onclick="showView('settings')">Back to Settings</button>
+      <div id="createMsg" class="msg" role="status" aria-live="polite"></div>
     </section>
-
     <!-- EDITOR VIEW -->
-    <section id="view-edit" class="card hidden">
+    <section id="view-edit" class="card hidden" aria-label="Edit profile">
       <h2>Edit @<span id="editHandle"></span></h2>
       <p class="sub">Customize your profile, images, ASCII portrait, music, and link buttons.</p>
-
       <label for="editName">Display Name</label>
-      <input type="text" id="editName" placeholder="Your Name" />
-
+      <input type="text" id="editName" placeholder="Your Name" maxlength="60" />
       <label for="editBio">Bio</label>
-      <textarea id="editBio" placeholder="Write something about yourself..."></textarea>
-
+      <textarea id="editBio" placeholder="Write something about yourself..." maxlength="500"></textarea>
       <label for="editAvatarFile">Profile Picture (Avatar)</label>
       <input type="file" id="editAvatarFile" accept="image/*" onchange="handleImageUpload(event, 'avatar')" />
-
       <label for="editCoverFile">Cover Image</label>
       <input type="file" id="editCoverFile" accept="image/*" onchange="handleImageUpload(event, 'cover')" />
-
       <label for="editAsciiFile">ASCII Portrait Image (Separate from Avatar)</label>
       <input type="file" id="editAsciiFile" accept="image/*" onchange="handleImageUpload(event, 'asciiImage')" />
-
       <label for="editMusic">Music URL (Spotify link or direct .mp3 URL)</label>
       <input type="url" id="editMusic" placeholder="https://open.spotify.com/track/..." />
-
       <label for="editTheme">Default Theme for This Space</label>
       <select id="editTheme">
         <option value="dark">Dark</option>
         <option value="light">Light</option>
       </select>
-
       <div class="divider"></div>
-
       <h2>Custom Link Buttons</h2>
       <label for="linkLabelInput">Button Name (e.g. Instagram, YouTube, Portfolio)</label>
-      <input type="text" id="linkLabelInput" placeholder="Button name" />
+      <input type="text" id="linkLabelInput" placeholder="Button name" maxlength="40" />
       <label for="linkUrlInput">Link URL</label>
       <input type="url" id="linkUrlInput" placeholder="https://..." />
-      <button class="btn" type="button" onclick="addCustomLink()">+ Add Link Button</button>
+      <button type="button" class="btn" onclick="addCustomLink()">+ Add Link Button</button>
       <div id="editorLinksList"></div>
-
       <div class="divider"></div>
-
       <div class="row">
-        <button class="btn primary" onclick="saveProfile()">Save Changes</button>
-        <button class="btn" onclick="viewMySpace()">View My Space</button>
+        <button type="button" class="btn primary" onclick="saveProfile()">Save Changes</button>
+        <button type="button" class="btn" onclick="viewMySpace()">View My Space</button>
       </div>
-      <div id="editMsg" class="msg"></div>
-
-      <button class="btn danger" onclick="deleteCurrentSpace()">Delete This Space</button>
+      <div id="editMsg" class="msg" role="status" aria-live="polite"></div>
+      <button type="button" class="btn danger" onclick="deleteCurrentSpace()">Delete This Space</button>
     </section>
-
     <footer>
-      PCS · Persona Customized Site<br />
-      <span style="opacity: 0.75;">Privacy Policy · Terms · Credentials</span>
+      <div>PCS · Persona Customized Site</div>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" onclick="openInfoModal('privacy')">Privacy Policy</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="footer-link-btn" onclick="openInfoModal('terms')">Terms</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="footer-link-btn" onclick="openInfoModal('credentials')">Credentials</button>
+      </div>
     </footer>
+  </main>
+  <!-- INFO MODAL -->
+  <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card">
+      <h2 id="infoModalTitle">Info</h2>
+      <p id="infoModalBody" class="sub"></p>
+      <button type="button" class="btn primary" onclick="closeInfoModal()">Close</button>
+    </div>
   </div>
   <script>
     // ==========================================
-    // STORAGE & MIGRATION (Preserves Usernames)
+    // STORAGE (Safe localStorage wrapper)
     // ==========================================
-    const STORAGE_KEY = "personacs_users_v2";
-    const LEGACY_KEYS = ["personacs_users", "pcs_users"];
-
+    const STORAGE_KEY = "personacs_users_v3_fresh";
     const FALLBACK_AVATAR =
       "data:image/svg+xml;utf8," +
-      encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='#1b2030'/><circle cx='100' cy='78' r='36' fill='#39435c'/><path d='M36 178c8-36 36-52 64-52s56 16 64 52' fill='#39435c'/></svg>`);
-
+      encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>" +
+        "<rect width='200' height='200' fill='#1b2030'/>" +
+        "<circle cx='100' cy='78' r='36' fill='#39435c'/>" +
+        "<path d='M36 178c8-36 36-52 64-52s56 16 64 52' fill='#39435c'/></svg>"
+      );
     const FALLBACK_COVER =
       "data:image/svg+xml;utf8," +
-      encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='200'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#182032'/><stop offset='1' stop-color='#2a334a'/></linearGradient></defs><rect width='600' height='200' fill='url(#g)'/></svg>`);
-
+      encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='200'>" +
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+        "<stop stop-color='#182032'/><stop offset='1' stop-color='#2a334a'/></linearGradient></defs>" +
+        "<rect width='600' height='200' fill='url(#g)'/></svg>"
+      );
     const BANNED_USERNAMES = [
       "admin", "root", "system", "support", "moderator", "official", "pcs", "personacs",
       "trump", "biden", "obama", "putin", "modi", "netanyahu", "zelensky", "hitler"
     ];
-
+    const ASCII_RAMP = " .:-=+*#%@";
+    const SCRAMBLE_CHARS = "@#$%*+=!?/:;";
+    const INFO_CONTENT = {
+      privacy: {
+        title: "Privacy Policy",
+        body: "All PCS profiles, images, links, and visit counts are stored locally in your browser via localStorage. Nothing is uploaded to a remote server."
+      },
+      terms: {
+        title: "Terms of Use",
+        body: "Do not impersonate others or upload abusive or unlawful content. You are responsible for backing up your local profile data using Export Backup (JSON)."
+      },
+      credentials: {
+        title: "Credentials & Security",
+        body: "Passwords are hashed locally in the browser for basic space locking. Do not reuse sensitive passwords from other websites."
+      }
+    };
     let activeViewUser = "";
     let editingUser = "";
     let draftLinks = [];
@@ -613,55 +684,74 @@
     let draftAsciiImage = "";
     let revealTimeout = null;
     let asciiRafId = null;
-
+    let currentAsciiLines = null;
+    let currentAsciiDataUrl = "";
+    let resizeTimer = null;
+    let activeAudioEl = null;
+    let musicPanelOpen = false;
     function loadUsers() {
-      let raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        for (const k of LEGACY_KEYS) {
-          const old = localStorage.getItem(k);
-          if (old) {
-            raw = old;
-            localStorage.setItem(STORAGE_KEY, old);
-            break;
-          }
-        }
-      }
       try {
-        return raw ? JSON.parse(raw) : {};
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
       } catch {
         return {};
       }
     }
-
     function saveUsers(users) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
-    }
-
-    function saveAllDataNow() {
       try {
-        saveUsers(loadUsers());
-        setMsg("saveMsg", "Data saved.", "ok");
-      } catch {
-        setMsg("saveMsg", "Could not save data.", "err");
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+        return { ok: true };
+      } catch (err) {
+        const isQuota =
+          err && (err.name === "QuotaExceededError" || err.name === "NS_ERROR_DOM_QUOTA_REACHED");
+        return {
+          ok: false,
+          error: isQuota
+            ? "Storage quota exceeded. Try smaller images or remove unused profiles."
+            : "Could not save data to browser storage."
+        };
       }
     }
-
+    function saveAllDataNow() {
+      const res = saveUsers(loadUsers());
+      if (res.ok) {
+        setMsg("saveMsg", "Data saved.", "ok");
+      } else {
+        setMsg("saveMsg", res.error, "err");
+      }
+    }
     function normalizeUser(u) {
       return (u || "").trim().toLowerCase();
     }
-
     function isBanned(username) {
       const clean = normalizeUser(username).replace(/[^a-z0-9]/g, "");
       return BANNED_USERNAMES.some(b => clean === b || (b.length >= 5 && clean.includes(b)));
     }
-
     function safeUrl(url) {
       if (!url) return "";
       const trimmed = url.trim();
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      return "";
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
+      } catch {
+        return "";
+      }
     }
-
+    function toSpotifyEmbedUrl(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        if (!/(^|\.)open\.spotify\.com$/i.test(u.hostname)) return "";
+        // Strip optional locale prefixes like /intl-en/ or /intl-pt-br/
+        let path = u.pathname.replace(/^\/intl-[a-z]{2}(?:-[a-z]{2,4})?\//i, "/");
+        if (!/^\/embed\//i.test(path)) {
+          path = "/embed" + (path.startsWith("/") ? path : "/" + path);
+        }
+        return "https://open.spotify.com" + path;
+      } catch {
+        return "";
+      }
+    }
     function hashSimple(str) {
       let h = 5381;
       for (let i = 0; i < str.length; i++) {
@@ -669,79 +759,78 @@
       }
       return (h >>> 0).toString(16);
     }
-
     function verifyPassword(profile, password) {
-      if (!profile) return false;
+      if (!profile || typeof password !== "string") return false;
       const hashed = hashSimple(password);
-      if (profile.passHash === hashed) return true;
-      // Compatibility fallback if an older record stored plain/trimmed text
-      if (typeof profile.password === "string" && profile.password === password) {
-        profile.passHash = hashed;
-        delete profile.password;
-        const users = loadUsers();
-        if (activeViewUser || editingUser) {
-          const key = Object.keys(users).find(k => users[k] === profile);
-          if (key) saveUsers(users);
-        }
-        return true;
-      }
-      return false;
+      return profile.passHash === hashed;
     }
-
     function setMsg(id, text, type = "") {
       const el = document.getElementById(id);
       if (!el) return;
       el.textContent = text;
-      el.className = "msg " + type;
+      el.className = "msg" + (type ? " " + type : "");
     }
-
+    // ==========================================
+    // MODAL (Interactive Footer Links)
+    // ==========================================
+    function openInfoModal(key) {
+      const info = INFO_CONTENT[key];
+      if (!info) return;
+      document.getElementById("infoModalTitle").textContent = info.title;
+      document.getElementById("infoModalBody").textContent = info.body;
+      document.getElementById("infoModal").classList.remove("hidden");
+    }
+    function closeInfoModal() {
+      document.getElementById("infoModal").classList.add("hidden");
+    }
     // ==========================================
     // NAVIGATION & THEME
     // ==========================================
     function setTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+      redrawAsciiIfActive();
     }
-
     function toggleTheme() {
       const cur = document.documentElement.getAttribute("data-theme");
       setTheme(cur === "light" ? "dark" : "light");
     }
-
     function showView(name) {
       ["profile", "search", "settings", "create", "edit"].forEach(v => {
-        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+        const el = document.getElementById("view-" + v);
+        if (el) el.classList.toggle("hidden", v !== name);
       });
-      document.getElementById("navHome").classList.toggle("active", name === "profile");
-      document.getElementById("navSearch").classList.toggle("active", name === "search");
-      document.getElementById("navSettings").classList.toggle(
-        "active",
-        name === "settings" || name === "create" || name === "edit"
-      );
+      const navHome = document.getElementById("navHome");
+      const navSearch = document.getElementById("navSearch");
+      const navSettings = document.getElementById("navSettings");
+      if (navHome) navHome.classList.toggle("active", name === "profile");
+      if (navSearch) navSearch.classList.toggle("active", name === "search");
+      if (navSettings) navSettings.classList.toggle("active", name === "settings" || name === "create");
       if (name !== "profile") {
-        clearAsciiEffect(true);
+        clearAsciiTimers();
       }
     }
-
     function goHome() {
-      const users = loadUsers();
-      const target = activeViewUser && users[activeViewUser]
-        ? activeViewUser
-        : Object.keys(users)[0];
-
-      if (target) {
-        openPublicProfile(target, false);
-      } else {
-        showView("settings");
+      if (activeViewUser && loadUsers()[activeViewUser]) {
+        openPublicProfile(activeViewUser, false);
+        return;
       }
+      activeViewUser = "";
+      document.getElementById("pubHandle").textContent = "@pcs";
+      document.getElementById("pubName").textContent = "Persona Customized Site";
+      document.getElementById("pubBio").textContent =
+        "Search for a username or open Settings to claim your own fresh PCS space.";
+      document.getElementById("pubVisits").textContent = "0";
+      document.getElementById("pubCover").src = FALLBACK_COVER;
+      document.getElementById("pubAvatar").src = FALLBACK_AVATAR;
+      document.getElementById("pubLinks").innerHTML = "";
+      resetMusicPlayer();
+      clearAsciiTimers();
+      showView("profile");
     }
-
     // ==========================================
-    // FULL-WIDTH ASCII CASCADE + PORTRAIT ENGINE
+    // ASCII BACKGROUND CANVAS RENDERER (Aspect-Ratio Safe)
     // ==========================================
-    const ASCII_RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
-    const MATRIX_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコ@#$%&*+";
-
-    function clearAsciiEffect(hideStage = false) {
+    function clearAsciiTimers() {
       if (revealTimeout) {
         clearTimeout(revealTimeout);
         revealTimeout = null;
@@ -750,135 +839,201 @@
         cancelAnimationFrame(asciiRafId);
         asciiRafId = null;
       }
-      if (hideStage) {
-        document.getElementById("asciiBgStage").classList.remove("revealed");
-        document.getElementById("profileWrap").classList.remove("shifted");
+      currentAsciiLines = null;
+      currentAsciiDataUrl = "";
+      const stage = document.getElementById("asciiBgStage");
+      const canvas = document.getElementById("asciiCanvas");
+      if (stage) stage.classList.remove("revealed");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
-
-    function buildPortraitGrid(img, cols, rows) {
+    function buildAsciiLines(img, cols = 120) {
+      const natW = img.naturalWidth || img.width || 1;
+      const natH = img.naturalHeight || img.height || 1;
+      // Typical monospace character cell is taller than it is wide (~0.52 width/height)
+      const charAspect = 0.52;
+      const rows = Math.max(16, Math.min(80, Math.round(cols * (natH / natW) * charAspect)));
       const off = document.createElement("canvas");
       off.width = cols;
       off.height = rows;
-      const ctx = off.getContext("2d");
-
-      // Cover-fit crop so portrait fills the TikTok-width stage cleanly
-      const targetRatio = cols / rows;
-      const imgRatio = img.width / img.height;
-      let sx = 0, sy = 0, sw = img.width, sh = img.height;
-      if (imgRatio > targetRatio) {
-        sw = img.height * targetRatio;
-        sx = (img.width - sw) / 2;
-      } else {
-        sh = img.width / targetRatio;
-        sy = (img.height - sh) / 2;
-      }
-
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
-      const { data } = ctx.getImageData(0, 0, cols, rows);
-
-      const cells = [];
+      const octx = off.getContext("2d");
+      octx.drawImage(img, 0, 0, cols, rows);
+      const { data } = octx.getImageData(0, 0, cols, rows);
+      const lines = [];
       for (let y = 0; y < rows; y++) {
+        let line = "";
         for (let x = 0; x < cols; x++) {
           const i = (y * cols + x) * 4;
-          const alpha = data[i + 3] / 255;
-          // Slight contrast lift for sharper character definition
-          let lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-          lum = Math.max(0, Math.min(1, (lum - 0.5) * 1.25 + 0.5)) * alpha;
+          const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
           const idx = Math.min(ASCII_RAMP.length - 1, Math.floor(lum * ASCII_RAMP.length));
-          cells.push({
-            ch: ASCII_RAMP[idx],
-            lum
-          });
+          line += ASCII_RAMP[idx];
         }
+        lines.push(line);
       }
-      return cells;
+      return lines;
     }
-
-    function scheduleAsciiReveal(sourceDataUrl) {
-      clearAsciiEffect(true);
-      if (!sourceDataUrl) return;
-
+    function drawAsciiFrame(canvas, targetLines, progress) {
+      if (!targetLines || !targetLines.length) return;
+      const stage = document.getElementById("asciiBgStage");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(260, stage ? stage.clientWidth : 452);
+      const h = stage && stage.clientHeight ? stage.clientHeight : 320;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = isLight ? "rgba(21, 25, 34, 0.72)" : "rgba(229, 233, 242, 0.85)";
+      const rows = targetLines.length;
+      const cols = targetLines[0].length;
+      const fontByWidth = (w / cols) * 1.65;
+      const fontByHeight = (h / rows) * 0.96;
+      const fontSize = Math.max(3.5, Math.min(12, Math.min(fontByWidth, fontByHeight)));
+      const lineHeight = fontSize * 1.05;
+      const totalHeight = rows * lineHeight;
+      const offsetY = Math.max(0, (h - totalHeight) / 2);
+      ctx.font = fontSize + "px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textBaseline = "top";
+      ctx.textAlign = "center";
+      for (let y = 0; y < rows; y++) {
+        const line = targetLines[y];
+        let rendered = "";
+        for (let x = 0; x < line.length; x++) {
+          const ch = line[x];
+          if (ch === " ") {
+            rendered += " ";
+          } else if (progress >= 1 || Math.random() < progress * 1.15) {
+            rendered += ch;
+          } else {
+            rendered += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+          }
+        }
+        ctx.fillText(rendered, w / 2, offsetY + y * lineHeight);
+      }
+    }
+    function redrawAsciiIfActive() {
+      const stage = document.getElementById("asciiBgStage");
+      const canvas = document.getElementById("asciiCanvas");
+      if (!stage || !canvas || !currentAsciiLines || !stage.classList.contains("revealed")) return;
+      drawAsciiFrame(canvas, currentAsciiLines, 1);
+    }
+    function scheduleAsciiReveal(dataUrl) {
+      clearAsciiTimers();
+      if (!dataUrl) return;
+      currentAsciiDataUrl = dataUrl;
+      const stage = document.getElementById("asciiBgStage");
+      const canvas = document.getElementById("asciiCanvas");
+      if (!stage || !canvas) return;
       revealTimeout = setTimeout(() => {
         const img = new Image();
         img.onload = () => {
-          const stage = document.getElementById("asciiBgStage");
-          const wrap = document.getElementById("profileWrap");
-          const canvas = document.getElementById("asciiCanvas");
-          const ctx = canvas.getContext("2d");
-
-          const rect = stage.getBoundingClientRect();
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-          canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-
-          // Higher character density ("zoomed out" feel)
-          const cellW = 6.5 * dpr;
-          const cellH = 8.5 * dpr;
-          const cols = Math.max(40, Math.floor(canvas.width / cellW));
-          const rows = Math.max(24, Math.floor(canvas.height / cellH));
-          const cells = buildPortraitGrid(img, cols, rows);
-
-          const drops = Array.from({ length: cols }, () => Math.random() * -rows);
-          const startTime = performance.now();
-          const settleDuration = 3400;
-
+          if (currentAsciiDataUrl !== dataUrl) return;
+          const targetLines = buildAsciiLines(img, 120);
+          currentAsciiLines = targetLines;
           stage.classList.add("revealed");
-          wrap.classList.add("shifted");
-
-          function render(now) {
-            const elapsed = now - startTime;
-            const settleProgress = Math.min(1, elapsed / settleDuration);
-
-            ctx.fillStyle = "#07090d";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.font = `${Math.floor(cellH * 0.92)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-            ctx.textBaseline = "top";
-
-            for (let x = 0; x < cols; x++) {
-              drops[x] += 0.55 + (x % 3) * 0.15;
-              if (drops[x] > rows + 8) drops[x] = Math.random() * -12;
-
-              const colLockThreshold = (x / cols) * 0.35 + settleProgress * 1.15;
-
-              for (let y = 0; y < rows; y++) {
-                const cell = cells[y * cols + x];
-                const px = x * cellW;
-                const py = y * cellH;
-                const distFromDrop = drops[x] - y;
-
-                if (settleProgress >= 1 || (distFromDrop < 0 && colLockThreshold > 0.72)) {
-                  const shade = Math.floor(70 + cell.lum * 185);
-                  ctx.fillStyle = `rgb(${shade}, ${Math.min(255, shade + 12)}, ${Math.min(255, shade + 24)})`;
-                  ctx.fillText(cell.ch, px, py);
-                } else if (distFromDrop >= 0 && distFromDrop < 2) {
-                  ctx.fillStyle = "#e5f4ff";
-                  const glyph = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
-                  ctx.fillText(glyph, px, py);
-                } else if (distFromDrop >= 2 && distFromDrop < 12) {
-                  const fade = 1 - distFromDrop / 12;
-                  ctx.fillStyle = `rgba(92, 168, 138, ${fade.toFixed(2)})`;
-                  const glyph = Math.random() < settleProgress ? cell.ch : MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
-                  ctx.fillText(glyph, px, py);
-                } else {
-                  const shade = Math.floor(45 + cell.lum * 150);
-                  ctx.fillStyle = `rgba(${shade}, ${shade + 8}, ${shade + 18}, ${(0.25 + settleProgress * 0.75).toFixed(2)})`;
-                  ctx.fillText(cell.ch, px, py);
-                }
-              }
-            }
-
-            if (settleProgress < 1.25) {
-              asciiRafId = requestAnimationFrame(render);
+          const start = performance.now();
+          const duration = 1200;
+          function tick(now) {
+            const progress = Math.min(1, (now - start) / duration);
+            drawAsciiFrame(canvas, targetLines, progress);
+            if (progress < 1) {
+              asciiRafId = requestAnimationFrame(tick);
+            } else {
+              asciiRafId = null;
             }
           }
-
-          asciiRafId = requestAnimationFrame(render);
+          asciiRafId = requestAnimationFrame(tick);
         };
-        img.src = sourceDataUrl;
-      }, 1200);
+        img.onerror = () => clearAsciiTimers();
+        img.src = dataUrl;
+      }, 350);
     }
-
+    window.addEventListener("resize", () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        redrawAsciiIfActive();
+      }, 120);
+    });
+    // ==========================================
+    // MUSIC PLAYER & HEADER TOGGLE
+    // ==========================================
+    function syncMusicButton() {
+      const btn = document.getElementById("musicToggleBtn");
+      if (!btn) return;
+      btn.setAttribute("aria-expanded", String(musicPanelOpen));
+      btn.classList.toggle("playing", musicPanelOpen);
+      btn.textContent = musicPanelOpen ? "✕" : "♪";
+    }
+    function resetMusicPlayer() {
+      const musicEl = document.getElementById("pubMusic");
+      const btn = document.getElementById("musicToggleBtn");
+      if (activeAudioEl) {
+        activeAudioEl.pause();
+        activeAudioEl = null;
+      }
+      musicPanelOpen = false;
+      if (musicEl) {
+        musicEl.innerHTML = "";
+        musicEl.classList.add("hidden");
+      }
+      if (btn) {
+        btn.classList.add("hidden");
+        btn.classList.remove("playing");
+        btn.setAttribute("aria-expanded", "false");
+        btn.textContent = "♪";
+      }
+    }
+    function setupMusicPlayer(rawUrl) {
+      resetMusicPlayer();
+      const musicUrl = safeUrl(rawUrl);
+      if (!musicUrl) return;
+      const musicEl = document.getElementById("pubMusic");
+      const btn = document.getElementById("musicToggleBtn");
+      if (!musicEl || !btn) return;
+      btn.classList.remove("hidden");
+      const spotifyEmbed = toSpotifyEmbedUrl(musicUrl);
+      if (spotifyEmbed) {
+        const ifr = document.createElement("iframe");
+        ifr.src = spotifyEmbed;
+        ifr.height = "80";
+        ifr.style.border = "0";
+        ifr.title = "Spotify music player";
+        ifr.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        musicEl.appendChild(ifr);
+      } else {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = musicUrl;
+        audio.addEventListener("play", () => {
+          musicPanelOpen = true;
+          musicEl.classList.remove("hidden");
+          syncMusicButton();
+        });
+        audio.addEventListener("ended", () => {
+          btn.classList.remove("playing");
+          btn.textContent = musicPanelOpen ? "✕" : "♪";
+        });
+        activeAudioEl = audio;
+        musicEl.appendChild(audio);
+      }
+    }
+    function toggleMusic() {
+      const musicEl = document.getElementById("pubMusic");
+      const btn = document.getElementById("musicToggleBtn");
+      if (!musicEl || !btn) return;
+      musicPanelOpen = !musicPanelOpen;
+      musicEl.classList.toggle("hidden", !musicPanelOpen);
+      if (activeAudioEl && !musicPanelOpen && !activeAudioEl.paused) {
+        activeAudioEl.pause();
+      }
+      syncMusicButton();
+    }
     // ==========================================
     // PUBLIC PROFILE
     // ==========================================
@@ -887,27 +1042,22 @@
       const key = normalizeUser(username);
       const profile = users[key];
       if (!profile) {
-        setMsg("searchMsg", `User "@${key}" not found.`, "err");
+        setMsg("searchMsg", "User \"@" + key + "\" not found.", "err");
         return false;
       }
-
       if (countVisit) {
         profile.visits = (profile.visits || 0) + 1;
         users[key] = profile;
         saveUsers(users);
       }
-
       activeViewUser = key;
       setTheme(profile.theme || "dark");
-
       document.getElementById("pubHandle").textContent = "@" + key;
       document.getElementById("pubName").textContent = profile.displayName || key;
       document.getElementById("pubBio").textContent = profile.bio || "";
       document.getElementById("pubVisits").textContent = profile.visits || 0;
       document.getElementById("pubCover").src = profile.cover || FALLBACK_COVER;
       document.getElementById("pubAvatar").src = profile.avatar || FALLBACK_AVATAR;
-
-      // Custom Links
       const linksEl = document.getElementById("pubLinks");
       linksEl.innerHTML = "";
       (profile.links || []).forEach(item => {
@@ -921,40 +1071,14 @@
         a.textContent = item.label;
         linksEl.appendChild(a);
       });
-
-      // Music embed
-      const musicEl = document.getElementById("pubMusic");
-      musicEl.innerHTML = "";
-      const musicUrl = safeUrl(profile.music);
-      if (musicUrl) {
-        musicEl.classList.remove("hidden");
-        if (musicUrl.includes("open.spotify.com/")) {
-          const embedUrl = musicUrl.replace("open.spotify.com/", "open.spotify.com/embed/");
-          const ifr = document.createElement("iframe");
-          ifr.src = embedUrl;
-          ifr.height = "80";
-          ifr.frameBorder = "0";
-          ifr.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-          musicEl.appendChild(ifr);
-        } else {
-          const audio = document.createElement("audio");
-          audio.controls = true;
-          audio.src = musicUrl;
-          musicEl.appendChild(audio);
-        }
-      } else {
-        musicEl.classList.add("hidden");
-      }
-
+      setupMusicPlayer(profile.music || "");
       showView("profile");
-      const asciiSource = profile.asciiImage || profile.avatar || "";
-      scheduleAsciiReveal(asciiSource);
+      scheduleAsciiReveal(profile.asciiImage || profile.avatar || "");
       return true;
     }
-
     function copyShareLink() {
       if (!activeViewUser) return;
-      const url = `${window.location.origin}${window.location.pathname}?u=${encodeURIComponent(activeViewUser)}`;
+      const url = window.location.origin + window.location.pathname + "?u=" + encodeURIComponent(activeViewUser);
       navigator.clipboard.writeText(url).then(() => {
         const btn = document.getElementById("copyBtn");
         btn.textContent = "Copied!";
@@ -963,14 +1087,12 @@
         prompt("Copy this link:", url);
       });
     }
-
     function searchProfile() {
       const u = normalizeUser(document.getElementById("searchInput").value);
       if (!u) return setMsg("searchMsg", "Please enter a username.", "err");
       setMsg("searchMsg", "");
       openPublicProfile(u, true);
     }
-
     // ==========================================
     // AUTH & CREATE
     // ==========================================
@@ -983,14 +1105,13 @@
       if (isBanned(u)) {
         return setMsg("createMsg", "That username is reserved or unavailable.", "err");
       }
-      if (p.length < 4) {
-        return setMsg("createMsg", "Password must be at least 4 characters.", "err");
+      if (p.length < 6) {
+        return setMsg("createMsg", "Password must be at least 6 characters.", "err");
       }
       const users = loadUsers();
       if (users[u]) {
         return setMsg("createMsg", "Username already taken.", "err");
       }
-
       users[u] = {
         passHash: hashSimple(p),
         displayName: u,
@@ -1003,23 +1124,28 @@
         visits: 0,
         links: []
       };
-      saveUsers(users);
-      setMsg("createMsg", `Created @${u}! Opening editor...`, "ok");
+      const res = saveUsers(users);
+      if (!res.ok) {
+        return setMsg("createMsg", res.error, "err");
+      }
+      setMsg("createMsg", "Created @" + u + "! Opening editor...", "ok");
       openEditor(u);
     }
-
     function unlockProfile() {
       const u = normalizeUser(document.getElementById("loginUser").value);
       const p = document.getElementById("loginPass").value;
+      if (!u || !p) {
+        return setMsg("loginMsg", "Please enter both username and password.", "err");
+      }
       const users = loadUsers();
       if (!users[u]) return setMsg("loginMsg", "Username not found.", "err");
       if (!verifyPassword(users[u], p)) {
         return setMsg("loginMsg", "Incorrect password.", "err");
       }
       setMsg("loginMsg", "");
+      document.getElementById("loginPass").value = "";
       openEditor(u);
     }
-
     // ==========================================
     // EDITOR & IMAGE COMPRESSION
     // ==========================================
@@ -1027,13 +1153,11 @@
       const users = loadUsers();
       const profile = users[u];
       if (!profile) return;
-
       editingUser = u;
       draftAvatar = profile.avatar || "";
       draftCover = profile.cover || "";
       draftAsciiImage = profile.asciiImage || "";
       draftLinks = Array.isArray(profile.links) ? profile.links.map(x => ({ ...x })) : [];
-
       document.getElementById("editHandle").textContent = u;
       document.getElementById("editName").value = profile.displayName || "";
       document.getElementById("editBio").value = profile.bio || "";
@@ -1041,57 +1165,57 @@
       document.getElementById("editTheme").value = profile.theme || "dark";
       setMsg("editMsg", "");
       renderEditorLinks();
-      clearAsciiEffect(true);
+      clearAsciiTimers();
       showView("edit");
     }
-
     function handleImageUpload(event, target) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const maxWidth = target === "cover" ? 1000 : 480;
+      if (!file.type || !file.type.startsWith("image/")) {
+        return setMsg("editMsg", "Please select a valid image file.", "err");
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        return setMsg("editMsg", "Image is too large (max 10 MB).", "err");
+      }
+      const maxWidth = target === "cover" ? 1000 : 420;
       const reader = new FileReader();
+      reader.onerror = () => setMsg("editMsg", "Could not read image file.", "err");
       reader.onload = () => {
         const img = new Image();
+        img.onerror = () => setMsg("editMsg", "Could not decode image.", "err");
         img.onload = () => {
-          const scale = Math.min(1, maxWidth / img.width);
+          const scale = Math.min(1, maxWidth / (img.width || 1));
           const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const compressed = canvas.toDataURL("image/jpeg", 0.82);
           if (target === "avatar") draftAvatar = compressed;
           else if (target === "cover") draftCover = compressed;
           else if (target === "asciiImage") draftAsciiImage = compressed;
-
-          const labelMap = {
-            avatar: "Profile picture",
-            cover: "Cover image",
-            asciiImage: "ASCII portrait image"
-          };
-          setMsg("editMsg", `${labelMap[target]} ready — click Save Changes.`, "ok");
+          const label =
+            target === "avatar" ? "Avatar" : target === "cover" ? "Cover" : "ASCII image";
+          setMsg("editMsg", label + " ready — click Save Changes.", "ok");
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
-
     function addCustomLink() {
       const label = document.getElementById("linkLabelInput").value.trim();
       const url = safeUrl(document.getElementById("linkUrlInput").value);
       if (!label) return setMsg("editMsg", "Enter a button name.", "err");
       if (!url) return setMsg("editMsg", "Enter a valid http:// or https:// URL.", "err");
-
       draftLinks.push({ label, url });
       document.getElementById("linkLabelInput").value = "";
       document.getElementById("linkUrlInput").value = "";
+      setMsg("editMsg", "Link added — click Save Changes.", "ok");
       renderEditorLinks();
     }
-
     function removeCustomLink(index) {
       draftLinks.splice(index, 1);
       renderEditorLinks();
     }
-
     function renderEditorLinks() {
       const box = document.getElementById("editorLinksList");
       box.innerHTML = "";
@@ -1099,7 +1223,7 @@
         const row = document.createElement("div");
         row.className = "link-item";
         const span = document.createElement("span");
-        span.textContent = `${item.label} → ${item.url}`;
+        span.textContent = item.label + " → " + item.url;
         const del = document.createElement("button");
         del.type = "button";
         del.className = "mini-del";
@@ -1110,45 +1234,91 @@
         box.appendChild(row);
       });
     }
-
     function saveProfile() {
       if (!editingUser) return;
       const users = loadUsers();
       const cur = users[editingUser];
       if (!cur) return;
-
+      const rawMusic = document.getElementById("editMusic").value.trim();
+      if (rawMusic && !safeUrl(rawMusic)) {
+        return setMsg("editMsg", "Music URL must start with http:// or https://.", "err");
+      }
       cur.displayName = document.getElementById("editName").value.trim() || editingUser;
       cur.bio = document.getElementById("editBio").value.trim();
-      cur.music = safeUrl(document.getElementById("editMusic").value);
+      cur.music = rawMusic ? safeUrl(rawMusic) : "";
       cur.theme = document.getElementById("editTheme").value;
       cur.avatar = draftAvatar;
       cur.cover = draftCover;
       cur.asciiImage = draftAsciiImage;
       cur.links = draftLinks;
-
       users[editingUser] = cur;
-      try {
-        saveUsers(users);setMsg("editMsg", "Saved!", "ok");
-      } catch {
-        setMsg("editMsg", "Storage full — try smaller images.", "err");
+      const res = saveUsers(users);
+      if (res.ok) {
+        setMsg("editMsg", "Saved!", "ok");
+      } else {
+        setMsg("editMsg", res.error, "err");
       }
     }
-
     function viewMySpace() {
       if (editingUser) openPublicProfile(editingUser, false);
     }
-
     function deleteCurrentSpace() {
       if (!editingUser) return;
-      if (!confirm(`Delete @${editingUser} permanently?`)) return;
+      if (!confirm("Delete @" + editingUser + " permanently?")) return;
       const users = loadUsers();
       delete users[editingUser];
-      saveUsers(users);
+      const res = saveUsers(users);
+      if (!res.ok) {
+        return setMsg("editMsg", res.error, "err");
+      }
       editingUser = "";
       activeViewUser = "";
-      showView("settings");
+      goHome();
     }
-
+    // ==========================================
+    // BACKUP & RESTORE (Export / Import JSON)
+    // ==========================================
+    function exportAllData() {
+      const data = JSON.stringify(loadUsers(), null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pcs-profiles-backup.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMsg("backupMsg", "Backup downloaded.", "ok");
+    }
+    function importAllData(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onerror = () => setMsg("backupMsg", "Could not read backup file.", "err");
+      reader.onload = () => {
+        try {
+          const incoming = JSON.parse(reader.result);
+          if (typeof incoming !== "object" || incoming === null || Array.isArray(incoming)) {
+            throw new Error("Invalid format");
+          }
+          const merged = { ...loadUsers(), ...incoming };
+          const res = saveUsers(merged);
+          if (!res.ok) {
+            return setMsg("backupMsg", res.error, "err");
+          }
+          setMsg("backupMsg", "Restored " + Object.keys(incoming).length + " profile(s)!", "ok");
+        } catch {
+          setMsg("backupMsg", "Invalid backup file.", "err");
+        }
+      };
+      reader.readAsText(file);
+    }
+    // Close modal on backdrop click or Escape
+    document.getElementById("infoModal").addEventListener("click", (e) => {
+      if (e.target.id === "infoModal") closeInfoModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeInfoModal();
+    });
     // ==========================================
     // INIT
     // ==========================================
@@ -1162,4 +1332,3 @@
   </script>
 </body>
 </html>
-        
