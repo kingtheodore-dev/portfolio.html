@@ -3,625 +3,575 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PersonaCS — Customized Profile</title>
+  <title>PersonaCS</title>
   <style>
-    :root[data-theme="light"] {
-      --bg-color: #ffffff;
-      --surface-color: #f4f4f5;
-      --text-color: #09090b;
-      --muted-color: #52525b;
-      --border-color: #e4e4e7;
-      --accent-color: #18181b;
-      --accent-text: #ffffff;
-      --danger-color: #dc2626;
-    }
-
     :root[data-theme="dark"] {
-      --bg-color: #09090b;
-      --surface-color: #18181b;
-      --text-color: #fafafa;
-      --muted-color: #a1a1aa;
-      --border-color: #27272a;
-      --accent-color: #fafafa;
-      --accent-text: #09090b;
-      --danger-color: #ef4444;
+      --bg: #0c0c0f;
+      --surface: #16161b;
+      --surface-2: #1f1f27;
+      --border: #2c2c38;
+      --text: #f3f3f7;
+      --muted: #9a9aab;
+      --accent: #ffffff;
+      --accent-text: #0c0c0f;
+      --danger: #ff4d4f;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    :root[data-theme="light"] {
+      --bg: #f4f4f7;
+      --surface: #ffffff;
+      --surface-2: #ececf1;
+      --border: #d5d5de;
+      --text: #121217;
+      --muted: #5a5a6e;
+      --accent: #121217;
+      --accent-text: #ffffff;
+      --danger: #d9363e;
     }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      line-height: 1.6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 2rem 1rem;
+      padding: 20px;
+      transition: background 0.2s, color 0.2s;
     }
 
     .container {
       width: 100%;
-      max-width: 680px;
+      max-width: 500px;
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 2rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 20px;
     }
 
-    .brand {
-      font-weight: 700;
-      font-size: 1.25rem;
-      letter-spacing: -0.02em;
-    }
+    .brand { font-weight: 700; font-size: 1.2rem; letter-spacing: -0.5px; }
 
-    .brand span {
-      color: var(--muted-color);
-      font-weight: 400;
-    }
-
-    .controls {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-
-    button {
+    button, .btn {
       cursor: pointer;
-      font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 500;
-      padding: 0.5rem 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
       border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background-color: var(--surface-color);
-      color: var(--text-color);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s;
     }
-
-    button:hover {
-      opacity: 0.85;
-    }
-
-    button.primary {
-      background-color: var(--accent-color);
+    button:hover, .btn:hover { opacity: 0.85; }
+    button.primary, .btn.primary {
+      background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent-color);
+      border-color: var(--accent);
     }
-
-    button.danger {
-      color: var(--danger-color);
-      border-color: var(--border-color);
-    }
+    button.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
 
     .card {
-      background-color: var(--surface-color);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
     }
-
-    .hidden {
-      display: none !important;
-    }
-
-    h1, h2 {
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.5rem;
-    }
-
-    p.subtitle {
-      color: var(--muted-color);
-      font-size: 0.95rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .form-group {
-      margin-bottom: 1.1rem;
-    }
+    .card-body { padding: 20px; }
 
     label {
       display: block;
       font-size: 0.85rem;
-      font-weight: 500;
-      margin-bottom: 0.35rem;
-      color: var(--text-color);
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 14px;
     }
-
-    input[type="text"],
-    input[type="url"],
-    textarea,
-    select {
+    input[type="text"], input[type="password"], input[type="url"], textarea, select {
       width: 100%;
-      padding: 0.65rem 0.85rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
       border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      font-family: inherit;
       font-size: 0.95rem;
+      outline: none;
     }
+    input:focus, textarea:focus { border-color: var(--text); }
+    textarea { min-height: 90px; resize: vertical; }
 
-    textarea {
-      min-height: 110px;
-      resize: vertical;
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .row > * { flex: 1; }
+
+    .cover-img {
+      width: 100%;
+      height: 150px;
+      background: var(--surface-2);
+      object-fit: cover;
+      display: block;
     }
-
-    .key-badge {
-      display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.85rem;
-      padding: 0.25rem 0.6rem;
-      border-radius: 6px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      margin-bottom: 1rem;
-    }
-
-    .stats-row {
+    .avatar-wrap {
+      padding: 0 20px;
+      margin-top: -40px;
       display: flex;
-      gap: 1rem;
-      margin: 1rem 0;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .avatar-img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 4px solid var(--surface);
+      background: var(--surface-2);
+      object-fit: cover;
     }
 
+    .badge {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-family: monospace;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 18px 0;
+    }
     .stat-box {
-      flex: 1;
-      background-color: var(--bg-color);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
       text-align: center;
     }
+    .stat-val { font-size: 1.2rem; font-weight: 700; }
+    .stat-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
-    .stat-number {
-      font-size: 1.5rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-color);
-    }
-
-    .stat-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted-color);
-    }
-
-    .music-section {
-      margin-top: 1.25rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border-color);
-    }
-
-    audio {
-      width: 100%;
-      margin-top: 0.5rem;
-    }
-
-    iframe.spotify-embed {
-      width: 100%;
-      height: 152px;
-      border: none;
-      border-radius: 12px;
-      margin-top: 0.5rem;
-    }
-
-    .bio-content {
-      white-space: pre-wrap;
-      color: var(--text-color);
-      margin: 0.75rem 0 1.25rem;
-    }
-
-    .inline-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 1rem;
-    }
-
-    .helper-text {
-      font-size: 0.8rem;
-      color: var(--muted-color);
-      margin-top: 0.3rem;
-    }
-
-    .status-msg {
-      font-size: 0.85rem;
-      color: var(--muted-color);
-      margin-top: 0.5rem;
-    }
-
-    footer {
-      margin-top: auto;
-      padding-top: 2rem;
-      font-size: 0.8rem;
-      color: var(--muted-color);
-      text-align: center;
-    }
+    .error { color: var(--danger); font-size: 0.85rem; margin-top: 8px; }
+    .success { color: #52c41a; font-size: 0.85rem; margin-top: 8px; }
+    .hidden { display: none !important; }
+    .music-box { margin-top: 16px; }
+    footer { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 16px; }
   </style>
 </head>
 <body>
+
   <div class="container">
     <header>
-      <div class="brand">Persona<span>CS</span></div>
-      <div class="controls">
-        <button id="themeToggle" type="button" aria-label="Toggle Light or Dark Mode">Switch to Light Mode</button>
-        <button id="homeBtn" type="button" class="hidden">All Keys</button>
+      <div class="brand" onclick="goHome()" style="cursor:pointer;">PersonaCS</div>
+      <div style="display:flex; gap:8px;">
+        <button id="themeToggle" onclick="toggleTheme()">Light Mode</button>
+        <button onclick="goHome()">Home</button>
       </div>
     </header>
 
-    <!-- LANDING / KEY LOOKUP VIEW -->
-    <main id="lookupView" class="card">
-      <h1>Access a PersonaCS Space</h1>
-      <p class="subtitle">Enter a personal key to view or customize a page, music player, and theme.</p>
+    <!-- 1. HOME / SEARCH / LOGIN -->
+    <section id="view-home" class="card">
+      <div class="card-body">
+        <h2 style="margin-bottom:6px;">Find or Claim a Space</h2>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
+          Search any username to view their public page, or create your own protected with a password.
+        </p>
 
-      <form id="keyForm">
-        <div class="form-group">
-          <label for="keyInput">Profile Key</label>
-          <input type="text" id="keyInput" placeholder="e.g. alex-01" required autocomplete="off" />
+        <label for="searchInput">Search Username</label>
+        <input id="searchInput" type="text" placeholder="e.g. obxesion" />
+        <div class="row">
+          <button class="primary" onclick="searchUser()">Visit Profile</button>
+          <button onclick="showCreateView()">Create New Profile</button>
         </div>
-        <button type="submit" class="primary">Open Space</button>
-      </form>
-      <div id="lookupStatus" class="status-msg"></div>
-    </main>
-
-    <!-- PROFILE VIEW -->
-    <section id="profileView" class="card hidden">
-      <div class="key-badge" id="displayKey">KEY: —</div>
-      <h1 id="displayName">Untitled Space</h1>
-      <div class="bio-content" id="displayBio"></div>
-
-      <div class="stats-row">
-        <div class="stat-box">
-          <div class="stat-number" id="visitCount">0</div>
-          <div class="stat-label">Visits</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-number" id="themeReadout">DARK</div>
-          <div class="stat-label">Theme</div>
-        </div>
+        <div id="homeMsg" class="error hidden"></div>
       </div>
-
-      <div class="music-section hidden" id="musicContainer">
-        <label>Soundtrack</label>
-        <div id="musicPlayerMount"></div>
-      </div>
-
-      <div class="inline-actions">
-        <button type="button" id="editBtn" class="primary">Edit Profile</button>
-        <button type="button" id="copyLinkBtn">Copy Share Link</button>
-      </div>
-      <div id="profileStatus" class="status-msg"></div>
     </section>
 
-    <!-- EDIT VIEW -->
-    <section id="editView" class="card hidden">
-      <div class="key-badge" id="editKeyBadge">KEY: —</div>
-      <h2>Customize Space</h2>
-      <p class="subtitle">Changes are saved directly in your browser's local storage for this key.</p>
+    <!-- 2. CREATE / REGISTER -->
+    <section id="view-create" class="card hidden">
+      <div class="card-body">
+        <h2>Create Profile</h2>
+        <label for="regUser">Username (Public — used in your link)</label>
+        <input id="regUser" type="text" placeholder="Letters, numbers, underscores only" />
 
-      <form id="editForm">
-        <div class="form-group">
-          <label for="editName">Display Name</label>
-          <input type="text" id="editName" placeholder="Your name or title" required />
+        <label for="regPass">Password (Private — never shown in link)</label>
+        <input id="regPass" type="password" placeholder="Create a password to lock editing" />
+
+        <div id="regMsg" class="error hidden"></div>
+
+        <div class="row">
+          <button class="primary" onclick="registerUser()">Create & Customize</button>
+          <button onclick="goHome()">Cancel</button>
         </div>
+      </div>
+    </section>
 
-        <div class="form-group">
-          <label for="editBio">About / Text</label>
-          <textarea id="editBio" placeholder="Write your bio, notes, or message..."></textarea>
-        </div>
+    <!-- 3. PUBLIC PROFILE VIEW -->
+    <section id="view-profile" class="card hidden">
+      <img id="pubCover" class="cover-img" alt="Cover photo" />
+      <div class="avatar-wrap">
+        <img id="pubAvatar" class="avatar-img" alt="Profile picture" />
+        <span id="pubHandle" class="badge">@user</span>
+      </div>
+      <div class="card-body">
+        <h2 id="pubName" style="margin-bottom:6px;">Display Name</h2>
+        <p id="pubBio" style="color:var(--muted); white-space:pre-wrap; line-height:1.5; font-size:0.95rem;"></p>
 
-        <div class="form-group">
-          <label for="editTheme">Default Theme for This Space</label>
-          <select id="editTheme">
-            <option value="dark">Dark Mode (White text &amp; numbers on black)</option>
-            <option value="light">Light Mode (Black text &amp; numbers on white)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="editMusic">Music Link (Optional)</label>
-          <input type="url" id="editMusic" placeholder="https://open.spotify.com/track/... or direct .mp3 URL" />
-          <div class="helper-text">
-            Supports Spotify track/album/playlist links (via embed) or direct audio links (.mp3, .wav, .ogg).
+        <div class="stats">
+          <div class="stat-box">
+            <div id="pubVisits" class="stat-val">0</div>
+            <div class="stat-lbl">Visits</div>
+          </div>
+          <div class="stat-box">
+            <div id="pubThemeLbl" class="stat-val">DARK</div>
+            <div class="stat-lbl">Theme</div>
           </div>
         </div>
 
-        <div class="inline-actions">
-          <button type="submit" class="primary">Save Changes</button>
-          <button type="button" id="cancelEditBtn">Cancel</button>
-          <button type="button" id="deleteBtn" class="danger">Delete Space</button>
+        <div id="pubMusic" class="music-box hidden"></div>
+
+        <div class="row">
+          <button class="primary" onclick="promptUnlock()">Edit Profile (Password)</button>
+          <button onclick="copyShareLink()">Copy Share Link</button>
         </div>
-      </form>
+        <div id="pubMsg" class="success hidden"></div>
+      </div>
     </section>
 
-    <footer>
-      PersonaCS • Client-side customized site • obsession.duckdns.org
-    </footer>
+    <!-- 4. PASSWORD UNLOCK MODAL/CARD -->
+    <section id="view-unlock" class="card hidden">
+      <div class="card-body">
+        <h2>Unlock Editing for <span id="unlockTarget"></span></h2>
+        <label for="unlockPass">Enter Password</label>
+        <input id="unlockPass" type="password" placeholder="Your private password" />
+        <div id="unlockMsg" class="error hidden"></div>
+        <div class="row">
+          <button class="primary" onclick="verifyPassword()">Unlock</button>
+          <button onclick="openPublicProfile(currentUsername, false)">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CUSTOMIZE SPACE (EDITOR) -->
+    <section id="view-edit" class="card hidden">
+      <div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>Customize Space</h2>
+          <span id="editHandle" class="badge">@user</span>
+        </div>
+
+        <label for="editDisplayName">Display Name</label>
+        <input id="editDisplayName" type="text" placeholder="Your display name" />
+
+        <label for="editBio">About / Bio</label>
+        <textarea id="editBio" placeholder="Write your bio, notes, or message..."></textarea>
+
+        <label for="editCover">Cover Photo (Upload image)</label>
+        <input id="editCover" type="file" accept="image/*" onchange="handleImageUpload(event, 'cover')" />
+
+        <label for="editAvatar">Profile Picture (Upload image)</label>
+        <input id="editAvatar" type="file" accept="image/*" onchange="handleImageUpload(event, 'avatar')" />
+
+        <label for="editTheme">Default Theme For This Space</label>
+        <select id="editTheme">
+          <option value="dark">Dark Mode (White text & numbers)</option>
+          <option value="light">Light Mode (Black text & numbers)</option>
+        </select>
+
+        <label for="editMusic">Music Link (Optional — direct .mp3/.wav/.ogg or Spotify URL)</label>
+        <input id="editMusic" type="url" placeholder="https://open.spotify.com/track/..." />
+
+        <div id="editMsg" class="success hidden"></div>
+
+        <div class="row">
+          <button class="primary" onclick="saveProfile()">Save Changes</button>
+          <button onclick="openPublicProfile(currentUsername, false)">View My Space</button>
+        </div>
+        <div class="row">
+          <button class="danger" onclick="deleteProfile()">Delete Space</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>PersonaCS · Client-side customized site</footer>
   </div>
 
   <script>
-    (function () {
-      const STORAGE_PREFIX = "personacs_profile_";
-      const GLOBAL_THEME_KEY = "personacs_global_theme";
+    // ==========================================
+    // BANNED USERNAMES LIST (Add any names here)
+    // ==========================================
+    const BANNED_USERNAMES = [
+      "admin", "administrator", "root", "support", "system", "moderator", "personacs",
+      // Politicians & public figures
+      "donaldtrump", "trump", "joebiden", "biden", "barackobama", "obama",
+      "kamalaharris", "harris", "vladimirputin", "putin", "xijinping",
+      "narendramodi", "modi", "sheikhhasina", "hasina", "yunus",
+      "emmanuelmacron", "macron", "keirstarmer", "starmer", "netanyahu",
+      "elonmusk", "musk", "markzuckerberg"
+    ];
 
-      const htmlEl = document.documentElement;
-      const themeToggleBtn = document.getElementById("themeToggle");
-      const homeBtn = document.getElementById("homeBtn");
+    const STORAGE_KEY = "personacs_users_v2";
+    let currentUsername = null;
+    let tempCoverData = "";
+    let tempAvatarData = "";
 
-      const lookupView = document.getElementById("lookupView");
-      const profileView = document.getElementById("profileView");
-      const editView = document.getElementById("editView");
+    function getDB() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+      catch { return {}; }
+    }
 
-      const keyForm = document.getElementById("keyForm");
-      const keyInput = document.getElementById("keyInput");
-      const lookupStatus = document.getElementById("lookupStatus");
+    function saveDB(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
 
-      const displayKey = document.getElementById("displayKey");
-      const displayName = document.getElementById("displayName");
-      const displayBio = document.getElementById("displayBio");
-      const visitCount = document.getElementById("visitCount");
-      const themeReadout = document.getElementById("themeReadout");
-      const musicContainer = document.getElementById("musicContainer");
-      const musicPlayerMount = document.getElementById("musicPlayerMount");
-      const editBtn = document.getElementById("editBtn");
-      const copyLinkBtn = document.getElementById("copyLinkBtn");
-      const profileStatus = document.getElementById("profileStatus");
+    function hashSimple(str) {
+      // Lightweight client-side obfuscation (not a replacement for backend bcrypt)
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
 
-      const editKeyBadge = document.getElementById("editKeyBadge");
-      const editForm = document.getElementById("editForm");
-      const editName = document.getElementById("editName");
-      const editBio = document.getElementById("editBio");
-      const editTheme = document.getElementById("editTheme");
-      const editMusic = document.getElementById("editMusic");
-      const cancelEditBtn = document.getElementById("cancelEditBtn");
-      const deleteBtn = document.getElementById("deleteBtn");
+    function isBanned(username) {
+      const clean = username.toLowerCase().replace(/[^a-z0-9]/g, "");
+      return BANNED_USERNAMES.some(banned => clean.includes(banned));
+    }
 
-      let currentKey = null;
+    function showSection(id) {
+      ["view-home", "view-create", "view-profile", "view-unlock", "view-edit"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    }
 
-      function applyTheme(theme) {
-        const validTheme = theme === "light" ? "light" : "dark";
-        htmlEl.setAttribute("data-theme", validTheme);
-        themeToggleBtn.textContent =
-          validTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
-        if (themeReadout) {
-          themeReadout.textContent = validTheme.toUpperCase();
-        }
+    function showMsg(id, text, isError = false) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = isError ? "error" : "success";
+      el.classList.remove("hidden");
+    }
+
+    function hideMsg(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("themeToggle").textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme");
+      setTheme(current === "dark" ? "light" : "dark");
+    }
+
+    function goHome() {
+      currentUsername = null;
+      history.replaceState(null, "", window.location.pathname);
+      hideMsg("homeMsg");
+      showSection("view-home");
+    }
+
+    function showCreateView() {
+      hideMsg("regMsg");
+      document.getElementById("regUser").value = "";
+      document.getElementById("regPass").value = "";
+      showSection("view-create");
+    }
+
+    function registerUser() {
+      const rawUser = document.getElementById("regUser").value.trim().toLowerCase();
+      const pass = document.getElementById("regPass").value;
+
+      if (!/^[a-z0-9_]{3,20}$/.test(rawUser)) {
+        return showMsg("regMsg", "Username must be 3-20 chars (letters, numbers, underscores only).", true);
+      }
+      if (isBanned(rawUser)) {
+        return showMsg("regMsg", "This username is reserved or not allowed.", true);
+      }
+      if (pass.length < 4) {
+        return showMsg("regMsg", "Password must be at least 4 characters.", true);
       }
 
-      function saveGlobalTheme(theme) {
-        localStorage.setItem(GLOBAL_THEME_KEY, theme);
+      const db = getDB();
+      if (db[rawUser]) {
+        return showMsg("regMsg", "That username is already taken.", true);
       }
 
-      function loadProfile(key) {
-        try {
-          const raw = localStorage.getItem(STORAGE_PREFIX + key);
-          return raw ? JSON.parse(raw) : null;
-        } catch (err) {
-          return null;
-        }
+      db[rawUser] = {
+        username: rawUser,
+        passHash: hashSimple(pass),
+        displayName: rawUser,
+        bio: "",
+        theme: "dark",
+        music: "",
+        cover: "",
+        avatar: "",
+        visits: 0
+      };
+      saveDB(db);
+
+      currentUsername = rawUser;
+      history.replaceState(null, "", `?u=${encodeURIComponent(rawUser)}`);
+      openEditor(rawUser);
+    }
+
+    function searchUser() {
+      const rawUser = document.getElementById("searchInput").value.trim().toLowerCase();
+      if (!rawUser) return showMsg("homeMsg", "Enter a username to search.", true);
+      const db = getDB();
+      if (!db[rawUser]) return showMsg("homeMsg", `No profile found for @${rawUser}.`, true);
+      openPublicProfile(rawUser, true);
+    }
+
+    function openPublicProfile(username, countVisit = true) {
+      const db = getDB();
+      const profile = db[username];
+      if (!profile) return goHome();
+
+      currentUsername = username;
+      history.replaceState(null, "", `?u=${encodeURIComponent(username)}`);
+
+      if (countVisit) {
+        profile.visits = (profile.visits || 0) + 1;
+        saveDB(db);
       }
 
-      function saveProfile(key, data) {
-        localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(data));
-      }
+      setTheme(profile.theme || "dark");
+      document.getElementById("pubHandle").textContent = `@${profile.username}`;
+      document.getElementById("pubName").textContent = profile.displayName || profile.username;
+      document.getElementById("pubBio").textContent = profile.bio || "";
+      document.getElementById("pubVisits").textContent = profile.visits;
+      document.getElementById("pubThemeLbl").textContent = (profile.theme || "dark").toUpperCase();
 
-      function showView(viewName) {
-        lookupView.classList.add("hidden");
-        profileView.classList.add("hidden");
-        editView.classList.add("hidden");
+      const coverEl = document.getElementById("pubCover");
+      coverEl.src = profile.cover || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200'%3E%3Crect width='100%25' height='100%25' fill='%231f1f27'/%3E%3C/svg%3E";
 
-        if (viewName === "lookup") {
-          lookupView.classList.remove("hidden");
-          homeBtn.classList.add("hidden");
-        } else if (viewName === "profile") {
-          profileView.classList.remove("hidden");
-          homeBtn.classList.remove("hidden");
-        } else if (viewName === "edit") {
-          editView.classList.remove("hidden");
-          homeBtn.classList.remove("hidden");
-        }
-      }
+      const avatarEl = document.getElementById("pubAvatar");
+      avatarEl.src = profile.avatar || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%232c2c38'/%3E%3C/svg%3E";
 
-      function buildSpotifyEmbedUrl(url) {
-        const match = url.match(/open\.spotify\.com\/(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
-        if (!match) return null;
-        return "https://open.spotify.com/embed/" + match[1] + "/" + match[2] + "?utm_source=generator";
-      }
-
-      function renderMusic(url) {
-        musicPlayerMount.innerHTML = "";
-        if (!url || !url.trim()) {
-          musicContainer.classList.add("hidden");
-          return;
-        }
-
-        const cleanUrl = url.trim();
-        const spotifyEmbed = buildSpotifyEmbedUrl(cleanUrl);
-
-        if (spotifyEmbed) {
-          const iframe = document.createElement("iframe");
-          iframe.className = "spotify-embed";
-          iframe.src = spotifyEmbed;
-          iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-          iframe.loading = "lazy";
-          musicPlayerMount.appendChild(iframe);
+      const musicBox = document.getElementById("pubMusic");
+      musicBox.innerHTML = "";
+      if (profile.music) {
+        musicBox.classList.remove("hidden");
+        if (profile.music.includes("spotify.com/")) {
+          const embedUrl = profile.music.replace("open.spotify.com/", "open.spotify.com/embed/");
+          musicBox.innerHTML = `<iframe style="border-radius:12px" src="${embedUrl}" width="100%" height="80" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
         } else {
-          const audio = document.createElement("audio");
-          audio.controls = true;
-          audio.autoplay = false;
-          audio.src = cleanUrl;
-          musicPlayerMount.appendChild(audio);
+          musicBox.innerHTML = `<audio controls style="width:100%;" src="${profile.music}"></audio>`;
         }
-
-        musicContainer.classList.remove("hidden");
-      }
-
-      function openProfile(key, incrementVisit) {
-        const normalizedKey = key.trim().toLowerCase();
-        if (!normalizedKey) return;
-
-        currentKey = normalizedKey;
-        let data = loadProfile(normalizedKey);
-
-        if (!data) {
-          data = {
-            name: normalizedKey,
-            bio: "Welcome to this PersonaCS space. Click 'Edit Profile' to customize your text, theme, and music link.",
-            theme: localStorage.getItem(GLOBAL_THEME_KEY) || "dark",
-            musicUrl: "",
-            visits: 0
-          };
-          saveProfile(normalizedKey, data);
-        }
-
-        if (incrementVisit) {
-          data.visits = (Number(data.visits) || 0) + 1;
-          saveProfile(normalizedKey, data);
-        }
-
-        applyTheme(data.theme || "dark");
-        displayKey.textContent = "KEY: " + normalizedKey;
-        displayName.textContent = data.name || normalizedKey;
-        displayBio.textContent = data.bio || "";
-        visitCount.textContent = String(data.visits || 0);
-        profileStatus.textContent = "";
-
-        renderMusic(data.musicUrl);
-        window.location.hash = encodeURIComponent(normalizedKey);
-        showView("profile");
-      }
-
-      function openEditor() {
-        if (!currentKey) return;
-        const data = loadProfile(currentKey) || {
-          name: currentKey,
-          bio: "",
-          theme: htmlEl.getAttribute("data-theme") || "dark",
-          musicUrl: "",
-          visits: 0
-        };
-
-        editKeyBadge.textContent = "KEY: " + currentKey;
-        editName.value = data.name || "";
-        editBio.value = data.bio || "";
-        editTheme.value = data.theme === "light" ? "light" : "dark";
-        editMusic.value = data.musicUrl || "";
-        showView("edit");
-      }
-
-      // Events
-      themeToggleBtn.addEventListener("click", function () {
-        const nextTheme = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        applyTheme(nextTheme);
-        saveGlobalTheme(nextTheme);
-
-        if (currentKey) {
-          const data = loadProfile(currentKey);
-          if (data) {
-            data.theme = nextTheme;
-            saveProfile(currentKey, data);
-          }
-        }
-      });
-
-      homeBtn.addEventListener("click", function () {
-        currentKey = null;
-        window.location.hash = "";
-        keyInput.value = "";
-        lookupStatus.textContent = "";
-        showView("lookup");
-      });
-
-      keyForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const key = keyInput.value.trim();
-        if (!key) {
-          lookupStatus.textContent = "Please enter a valid key.";
-          return;
-        }
-        openProfile(key, true);
-      });
-
-      editBtn.addEventListener("click", openEditor);
-
-      cancelEditBtn.addEventListener("click", function () {
-        if (currentKey) {
-          openProfile(currentKey, false);
-        } else {
-          showView("lookup");
-        }
-      });
-
-      editForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (!currentKey) return;
-
-        const existing = loadProfile(currentKey) || { visits: 0 };
-        const updated = {
-          name: editName.value.trim() || currentKey,
-          bio: editBio.value,
-          theme: editTheme.value === "light" ? "light" : "dark",
-          musicUrl: editMusic.value.trim(),
-          visits: existing.visits || 0
-        };
-
-        saveProfile(currentKey, updated);
-        saveGlobalTheme(updated.theme);
-        openProfile(currentKey, false);
-        profileStatus.textContent = "Profile saved.";
-      });
-
-      deleteBtn.addEventListener("click", function () {
-        if (!currentKey) return;
-        const confirmed = window.confirm("Delete this space from local storage?");
-        if (!confirmed) return;
-        localStorage.removeItem(STORAGE_PREFIX + currentKey);
-        currentKey = null;
-        window.location.hash = "";
-        showView("lookup");
-      });
-
-      copyLinkBtn.addEventListener("click", function () {
-        const shareUrl = window.location.href;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareUrl).then(
-            function () {
-              profileStatus.textContent = "Share link copied to clipboard.";
-            },
-            function () {
-              profileStatus.textContent = "Copy failed. Share URL: " + shareUrl;
-            }
-          );
-        } else {
-          profileStatus.textContent = "Share URL: " + shareUrl;
-        }
-      });
-
-      // Init
-      const savedTheme = localStorage.getItem(GLOBAL_THEME_KEY) || "dark";
-      applyTheme(savedTheme);
-
-      const initialHash = decodeURIComponent(window.location.hash.replace(/^#/, "")).trim();
-      if (initialHash) {
-        openProfile(initialHash, true);
       } else {
-        showView("lookup");
+        musicBox.classList.add("hidden");
       }
-    })();
+
+      hideMsg("pubMsg");
+      showSection("view-profile");
+    }
+
+    function promptUnlock() {
+      hideMsg("unlockMsg");
+      document.getElementById("unlockTarget").textContent = `@${currentUsername}`;
+      document.getElementById("unlockPass").value = "";
+      showSection("view-unlock");
+    }
+
+    function verifyPassword() {
+      const pass = document.getElementById("unlockPass").value;
+      const db = getDB();
+      const profile = db[currentUsername];
+      if (!profile) return goHome();
+
+      if (hashSimple(pass) !== profile.passHash) {
+        return showMsg("unlockMsg", "Incorrect password.", true);
+      }
+      openEditor(currentUsername);
+    }
+
+    function openEditor(username) {
+      const db = getDB();
+      const profile = db[username];
+      if (!profile) return goHome();
+
+      document.getElementById("editHandle").textContent = `@${profile.username}`;
+      document.getElementById("editDisplayName").value = profile.displayName || "";
+      document.getElementById("editBio").value = profile.bio || "";
+      document.getElementById("editTheme").value = profile.theme || "dark";
+      document.getElementById("editMusic").value = profile.music || "";
+      tempCoverData = profile.cover || "";
+      tempAvatarData = profile.avatar || "";
+
+      hideMsg("editMsg");
+      showSection("view-edit");
+    }
+
+    function handleImageUpload(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (type === "cover") tempCoverData = e.target.result;
+        if (type === "avatar") tempAvatarData = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfile() {
+      const db = getDB();
+      const profile = db[currentUsername];
+      if (!profile) return;
+
+      profile.displayName = document.getElementById("editDisplayName").value.trim() || currentUsername;
+      profile.bio = document.getElementById("editBio").value;
+      profile.theme = document.getElementById("editTheme").value;
+      profile.music = document.getElementById("editMusic").value.trim();
+      profile.cover = tempCoverData;
+      profile.avatar = tempAvatarData;
+
+      saveDB(db);
+      setTheme(profile.theme);
+      showMsg("editMsg", "Profile saved! Click 'View My Space' to see it live.");
+    }
+
+    function deleteProfile() {
+      if (!confirm(`Delete @${currentUsername} permanently?`)) return;
+      const db = getDB();
+      delete db[currentUsername];
+      saveDB(db);
+      goHome();
+    }
+
+    function copyShareLink() {
+      const url = `${window.location.origin}${window.location.pathname}?u=${encodeURIComponent(currentUsername)}`;
+      navigator.clipboard.writeText(url).then(() => {
+        showMsg("pubMsg", "Share link copied (no password included)!");
+      });
+    }
+
+    // Auto-open profile if ?u=username is in the URL
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const u = params.get("u");
+      if (u) {
+        const clean = u.toLowerCase();
+        const db = getDB();
+        if (db[clean]) {
+          openPublicProfile(clean, true);
+          return;
+        }
+      }
+      showSection("view-home");
+    });
   </script>
 </body>
 </html>
